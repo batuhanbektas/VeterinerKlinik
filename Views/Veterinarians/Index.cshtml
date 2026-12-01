@@ -1,0 +1,61 @@
+@model IEnumerable<Veterinarian>
+@{
+    ViewData["Title"] = "Veterinerler";
+    Layout = "_AdminLayout";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Veterinerler</h1>
+    <a asp-action="Create" class="btn btn-primary">+ Yeni Veteriner</a>
+</div>
+
+<form asp-action="Index" method="get" class="row g-2 mb-3">
+    <div class="col-sm-6 col-lg-4">
+        <select name="specialtyId" asp-items="ViewBag.SpecialtyList" class="form-select" onchange="this.form.submit()">
+            <option value="">Tüm uzmanlıklar</option>
+        </select>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Gösterilecek veteriner yok.</p>
+}
+else
+{
+    <table class="table table-hover align-middle bg-white">
+        <thead class="table-light">
+            <tr>
+                <th>Hekim</th>
+                <th>E-posta</th>
+                <th>Uzmanlıklar</th>
+                <th>Hizmet</th>
+                <th>Çalışma Günü</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>Dr. @item.User?.FirstName @item.User?.LastName</td>
+                    <td>@item.User?.Email</td>
+                    <td>
+                        @foreach (var specialty in item.Specialties)
+                        {
+                            <span class="badge text-bg-info me-1">@specialty.Name</span>
+                        }
+                    </td>
+                    <td>@item.Services.Count</td>
+                    <td>@(item.Availabilities.Select(a => a.DayOfWeek).Distinct().Count()) gün</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                        <a asp-controller="Availabilities" asp-action="Index" asp-route-vetId="@item.Id" class="btn btn-sm btn-outline-success">Saatler</a>
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

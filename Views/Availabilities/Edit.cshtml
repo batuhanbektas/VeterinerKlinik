@@ -1,0 +1,49 @@
+@model VetAvailability
+@{
+    ViewData["Title"] = "Çalışma Saatini Düzenle";
+    Layout = User.IsInRole(Roles.Admin) ? "_AdminLayout" : "_VetLayout";
+    var vet = (Veterinarian)ViewBag.Vet;
+}
+
+<h1 class="h3 mb-1">Çalışma Saatini Düzenle</h1>
+<p class="text-muted">Dr. @vet.User?.FirstName @vet.User?.LastName</p>
+
+<div class="card col-lg-6">
+    <div class="card-body">
+        <form asp-action="Edit" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="mb-3">
+                <label asp-for="DayOfWeek" class="form-label"></label>
+                <select asp-for="DayOfWeek" class="form-select">
+                    @foreach (var day in WeekDays.All)
+                    {
+                        <option value="@day">@WeekDays.Name(day)</option>
+                    }
+                </select>
+                <span asp-validation-for="DayOfWeek" class="text-danger small"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-6 mb-3">
+                    <label asp-for="StartTime" class="form-label"></label>
+                    <input asp-for="StartTime" type="time" asp-format="{0:HH:mm}" class="form-control" />
+                    <span asp-validation-for="StartTime" class="text-danger small"></span>
+                </div>
+                <div class="col-6 mb-3">
+                    <label asp-for="EndTime" class="form-label"></label>
+                    <input asp-for="EndTime" type="time" asp-format="{0:HH:mm}" class="form-control" />
+                    <span asp-validation-for="EndTime" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" asp-route-vetId="@vet.Id" class="btn btn-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

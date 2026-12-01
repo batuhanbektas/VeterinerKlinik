@@ -1,0 +1,31 @@
+@model Veterinarian
+@{
+    ViewData["Title"] = "Veteriner Sil";
+    Layout = "_AdminLayout";
+    int appointmentCount = ViewBag.AppointmentCount;
+}
+
+<h1 class="h3 mb-3">Veteriner Sil</h1>
+
+<div class="card col-lg-6">
+    <div class="card-body">
+        <p><strong>Dr. @Model.User?.FirstName @Model.User?.LastName</strong> (@Model.User?.Email)</p>
+
+        @if (appointmentCount > 0)
+        {
+            <div class="alert alert-warning">
+                Bu veterinere ait @appointmentCount randevu var, bu yüzden silinemez.
+            </div>
+            <a asp-action="Index" class="btn btn-secondary">Geri dön</a>
+        }
+        else
+        {
+            <p>Veteriner, çalışma saatleri ve giriş hesabı silinecek. Emin misin?</p>
+            <form asp-action="Delete" method="post">
+                <input type="hidden" asp-for="Id" />
+                <button type="submit" class="btn btn-danger">Evet, sil</button>
+                <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+            </form>
+        }
+    </div>
+</div>

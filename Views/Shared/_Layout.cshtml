@@ -32,6 +32,12 @@
                                 <a class="nav-link text-dark" asp-controller="Admin" asp-action="Index">Yönetim Paneli</a>
                             </li>
                         }
+                        @if (User.IsInRole(Roles.Veteriner))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Availabilities" asp-action="Index">Çalışma Saatlerim</a>
+                            </li>
+                        }
                     </ul>
                     <partial name="_LoginPartial" />
                 </div>

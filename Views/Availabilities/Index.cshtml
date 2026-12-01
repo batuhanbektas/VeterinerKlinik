@@ -1,0 +1,65 @@
+@model List<VetAvailability>
+@{
+    ViewData["Title"] = "Çalışma Saatleri";
+    Layout = User.IsInRole(Roles.Admin) ? "_AdminLayout" : "_VetLayout";
+    var vet = (Veterinarian)ViewBag.Vet;
+    var clinic = ViewBag.Clinic as Clinic;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 mb-0">Çalışma Saatleri</h1>
+        <div class="text-muted">Dr. @vet.User?.FirstName @vet.User?.LastName</div>
+    </div>
+    <a asp-action="Create" asp-route-vetId="@vet.Id" class="btn btn-primary">+ Saat Ekle</a>
+</div>
+
+@if (clinic != null)
+{
+    <div class="alert alert-info py-2">
+        Klinik çalışma saatleri: <strong>@clinic.OpeningTime.ToString("HH:mm") - @clinic.ClosingTime.ToString("HH:mm")</strong>.
+        Girilen saatler bu aralığın dışına çıkamaz.
+    </div>
+}
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">Henüz çalışma saati girilmemiş. Saat girilmeyen günlerde randevu alınamaz.</p>
+}
+else
+{
+    <table class="table table-hover align-middle bg-white">
+        <thead class="table-light">
+            <tr>
+                <th>Gün</th>
+                <th>Başlangıç</th>
+                <th>Bitiş</th>
+                <th>Süre</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@WeekDays.Name(item.DayOfWeek)</td>
+                    <td>@item.StartTime.ToString("HH:mm")</td>
+                    <td>@item.EndTime.ToString("HH:mm")</td>
+                    <td>@((item.EndTime - item.StartTime).TotalHours) saat</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                        <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
+                              onsubmit="return confirm('Bu çalışma saatini silmek istediğine emin misin?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@if (User.IsInRole(Roles.Admin))
+{
+    <a asp-controller="Veterinarians" asp-action="Details" asp-route-id="@vet.Id" class="btn btn-secondary">Hekim detayına dön</a>
+}

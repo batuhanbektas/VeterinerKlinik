@@ -1,0 +1,64 @@
+@model VeterinarianFormViewModel
+@{
+    var allSpecialties = (List<Specialty>)ViewBag.AllSpecialties;
+    var allServices = (List<Service>)ViewBag.AllServices;
+}
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="FirstName" class="form-label"></label>
+        <input asp-for="FirstName" class="form-control" />
+        <span asp-validation-for="FirstName" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="LastName" class="form-label"></label>
+        <input asp-for="LastName" class="form-control" />
+        <span asp-validation-for="LastName" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" placeholder="ornek@vetclinic.com" />
+        <span asp-validation-for="Email" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="PhoneNumber" class="form-label"></label>
+        <input asp-for="PhoneNumber" class="form-control" placeholder="05xx xxx xx xx" />
+        <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label class="form-label d-block">@Html.DisplayNameFor(m => m.SelectedSpecialtyIds)</label>
+    @if (allSpecialties.Count == 0)
+    {
+        <span class="text-muted small">Önce uzmanlık eklemelisin.</span>
+    }
+    @foreach (var specialty in allSpecialties)
+    {
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" name="SelectedSpecialtyIds" value="@specialty.Id"
+                   id="specialty-@specialty.Id" checked="@Model.SelectedSpecialtyIds.Contains(specialty.Id)" />
+            <label class="form-check-label" for="specialty-@specialty.Id">@specialty.Name</label>
+        </div>
+    }
+</div>
+
+<div class="mb-3">
+    <label class="form-label d-block">@Html.DisplayNameFor(m => m.SelectedServiceIds)</label>
+    @if (allServices.Count == 0)
+    {
+        <span class="text-muted small">Önce hizmet eklemelisin.</span>
+    }
+    @foreach (var service in allServices)
+    {
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" name="SelectedServiceIds" value="@service.Id"
+                   id="service-@service.Id" checked="@Model.SelectedServiceIds.Contains(service.Id)" />
+            <label class="form-check-label" for="service-@service.Id">@service.Name (@service.DurationMinutes dk)</label>
+        </div>
+    }
+    <div class="form-text">Randevu alınırken sadece seçili hizmetler için bu hekim listelenecek.</div>
+</div>

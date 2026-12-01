@@ -1,0 +1,79 @@
+@model Veterinarian
+@{
+    ViewData["Title"] = "Veteriner Detayı";
+    Layout = "_AdminLayout";
+}
+
+<h1 class="h3 mb-3">Dr. @Model.User?.FirstName @Model.User?.LastName</h1>
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">E-posta</dt>
+                    <dd class="col-sm-7">@Model.User?.Email</dd>
+
+                    <dt class="col-sm-5">Telefon</dt>
+                    <dd class="col-sm-7">@(string.IsNullOrEmpty(Model.User?.PhoneNumber) ? "-" : Model.User.PhoneNumber)</dd>
+
+                    <dt class="col-sm-5">Uzmanlıklar</dt>
+                    <dd class="col-sm-7">
+                        @if (Model.Specialties.Count == 0)
+                        {
+                            <span class="text-muted">Yok</span>
+                        }
+                        @foreach (var specialty in Model.Specialties)
+                        {
+                            <span class="badge text-bg-info me-1">@specialty.Name</span>
+                        }
+                    </dd>
+
+                    <dt class="col-sm-5">Verdiği hizmetler</dt>
+                    <dd class="col-sm-7">
+                        @if (Model.Services.Count == 0)
+                        {
+                            <span class="text-muted">Yok</span>
+                        }
+                        @foreach (var service in Model.Services.OrderBy(s => s.Name))
+                        {
+                            <div>@service.Name <span class="text-muted small">(@service.DurationMinutes dk)</span></div>
+                        }
+                    </dd>
+
+                    <dt class="col-sm-5">Toplam randevu</dt>
+                    <dd class="col-sm-7">@ViewBag.AppointmentCount</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Haftalık Çalışma Saatleri</span>
+                <a asp-controller="Availabilities" asp-action="Index" asp-route-vetId="@Model.Id" class="btn btn-sm btn-outline-success">Düzenle</a>
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach (var day in WeekDays.All)
+                {
+                    var slots = Model.Availabilities.Where(a => a.DayOfWeek == day).OrderBy(a => a.StartTime).ToList();
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>@WeekDays.Name(day)</span>
+                        @if (slots.Count == 0)
+                        {
+                            <span class="text-muted">Çalışmıyor</span>
+                        }
+                        else
+                        {
+                            <span>@(string.Join(", ", slots.Select(a => $"{a.StartTime:HH:mm} - {a.EndTime:HH:mm}")))</span>
+                        }
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+<a asp-action="Index" class="btn btn-secondary">Listeye dön</a>

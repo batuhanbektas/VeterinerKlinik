@@ -28,6 +28,7 @@
             <div class="card-body">
                 <div class="small text-muted">Veteriner</div>
                 <div class="fs-2 fw-bold">@Model.VeterinarianCount</div>
+                <a asp-controller="Veterinarians" asp-action="Index" class="stretched-link"></a>
             </div>
         </div>
     </div>
@@ -68,6 +69,7 @@
 </div>
 
 <h2 class="h5">Hızlı İşlemler</h2>
+<a asp-controller="Veterinarians" asp-action="Create" class="btn btn-outline-primary me-2">+ Yeni Veteriner</a>
 <a asp-controller="Services" asp-action="Create" class="btn btn-outline-primary me-2">+ Yeni Hizmet</a>
 <a asp-controller="Specialties" asp-action="Create" class="btn btn-outline-primary me-2">+ Yeni Uzmanlık</a>
 <a asp-controller="Clinics" asp-action="Index" class="btn btn-outline-secondary">Klinik Bilgileri</a>

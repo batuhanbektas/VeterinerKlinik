@@ -1,0 +1,38 @@
+@model VeterinarianCreateViewModel
+@{
+    ViewData["Title"] = "Yeni Veteriner";
+    Layout = "_AdminLayout";
+}
+
+<h1 class="h3 mb-3">Yeni Veteriner</h1>
+
+<div class="card col-lg-8">
+    <div class="card-body">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <partial name="_VetFormFields" model="Model" />
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" class="form-control" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="ConfirmPassword" class="form-label"></label>
+                    <input asp-for="ConfirmPassword" class="form-control" />
+                    <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                </div>
+            </div>
+            <p class="form-text">Hekim bu e-posta ve şifreyle giriş yapıp kendi çalışma saatlerini düzenleyebilir.</p>
+
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
