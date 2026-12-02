@@ -1,0 +1,36 @@
+@model Pet
+@{
+    bool isAdmin = User.IsInRole(Roles.Admin);
+    ViewData["Title"] = "Hayvan Ekle";
+    Layout = isAdmin ? "_AdminLayout" : "_MemberLayout";
+}
+
+<h1 class="h3 mb-3">Hayvan Ekle</h1>
+
+<div class="card col-lg-7">
+    <div class="card-body">
+        <form asp-action="Create" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            @if (isAdmin)
+            {
+                <div class="mb-3">
+                    <label for="OwnerId" class="form-label">Sahibi</label>
+                    <select id="OwnerId" name="OwnerId" asp-items="ViewBag.Owners" class="form-select">
+                        <option value="">-- Üye seç --</option>
+                    </select>
+                    <span asp-validation-for="OwnerId" class="text-danger small"></span>
+                </div>
+            }
+
+            <partial name="_PetFormFields" model="Model" />
+
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

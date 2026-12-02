@@ -1,0 +1,30 @@
+@model Pet
+@{
+    ViewData["Title"] = "Hayvanı Sil";
+    Layout = User.IsInRole(Roles.Admin) ? "_AdminLayout" : "_MemberLayout";
+}
+
+<h1 class="h3 mb-3">Hayvanı Sil</h1>
+
+<div class="card col-lg-6">
+    <div class="card-body">
+        <p><strong>@Model.Name</strong> - @Model.Species</p>
+
+        @if (Model.Appointments.Count > 0)
+        {
+            <div class="alert alert-warning">
+                Bu hayvana ait @Model.Appointments.Count randevu var, bu yüzden silinemez.
+            </div>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">Geri dön</a>
+        }
+        else
+        {
+            <p>Bu hayvanı silmek istediğine emin misin? @Model.Vaccinations.Count aşı kaydı da silinecek.</p>
+            <form asp-action="Delete" method="post">
+                <input type="hidden" asp-for="Id" />
+                <button type="submit" class="btn btn-danger">Evet, sil</button>
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">Vazgeç</a>
+            </form>
+        }
+    </div>
+</div>

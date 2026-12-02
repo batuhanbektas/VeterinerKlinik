@@ -1,0 +1,27 @@
+@model VaccinationRecord
+@{
+    ViewData["Title"] = "Aşı Ekle";
+    Layout = User.IsInRole(Roles.Admin) ? "_AdminLayout" : "_MemberLayout";
+    var pet = (Pet)ViewBag.Pet;
+}
+
+<h1 class="h3 mb-1">Aşı Ekle</h1>
+<p class="text-muted">@pet.Name (@pet.Species)</p>
+
+<div class="card col-lg-6">
+    <div class="card-body">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <input type="hidden" asp-for="PetId" />
+
+            <partial name="_VaccinationFormFields" model="Model" />
+
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-controller="Pets" asp-action="Details" asp-route-id="@pet.Id" class="btn btn-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -50,6 +50,8 @@ builder.Services.AddControllersWithViews(options =>
 });
 
 builder.Services.AddScoped<IAvailabilityService, AvailabilityService>();
+builder.Services.AddScoped<IPetService, PetService>();
+builder.Services.AddScoped<IVaccinationService, VaccinationService>();
 
 var app = builder.Build();
 

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace VetClinic.Models.Entities;
 
@@ -36,4 +37,26 @@ public class Pet
 
     public List<VaccinationRecord> Vaccinations { get; set; } = new();
     public List<Appointment> Appointments { get; set; } = new();
+
+    [NotMapped]
+    public string AgeText
+    {
+        get
+        {
+            if (BirthDate == null)
+                return "-";
+
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            int months = (today.Year - BirthDate.Value.Year) * 12 + today.Month - BirthDate.Value.Month;
+            if (today.Day < BirthDate.Value.Day)
+                months--;
+
+            if (months < 1)
+                return "1 aydan küçük";
+            if (months < 12)
+                return $"{months} aylık";
+
+            return $"{months / 12} yaşında";
+        }
+    }
 }

@@ -17,6 +17,8 @@
                class="list-group-item list-group-item-action @(controller == "Specialties" ? "active" : "")">Uzmanlıklar</a>
             <a asp-controller="Veterinarians" asp-action="Index"
                class="list-group-item list-group-item-action @(controller == "Veterinarians" || controller == "Availabilities" ? "active" : "")">Veterinerler</a>
+            <a asp-controller="Pets" asp-action="Index"
+               class="list-group-item list-group-item-action @(controller == "Pets" || controller == "Vaccinations" ? "active" : "")">Evcil Hayvanlar</a>
 
             @* sonraki aşamalarda eklenecek sayfalar *@
             <span class="list-group-item text-muted">Randevular <small>(yakında)</small></span>

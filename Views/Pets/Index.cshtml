@@ -1,0 +1,84 @@
+@model List<Pet>
+@{
+    bool isAdmin = User.IsInRole(Roles.Admin);
+    ViewData["Title"] = isAdmin ? "Evcil Hayvanlar" : "Hayvanlarım";
+    Layout = isAdmin ? "_AdminLayout" : "_MemberLayout";
+    var today = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@ViewData["Title"]</h1>
+    <a asp-action="Create" class="btn btn-primary">+ Hayvan Ekle</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">Henüz kayıtlı evcil hayvan yok.</p>
+}
+else
+{
+    <table class="table table-hover align-middle bg-white">
+        <thead class="table-light">
+            <tr>
+                <th style="width: 70px"></th>
+                <th>Adı</th>
+                <th>Tür / Irk</th>
+                <th>Yaş</th>
+                <th>Kilo</th>
+                @if (isAdmin)
+                {
+                    <th>Sahibi</th>
+                }
+                <th>Aşı Durumu</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var pet in Model)
+            {
+                int late = pet.Vaccinations.Count(v => v.NextDueDate < today);
+                int soon = pet.Vaccinations.Count(v => v.NextDueDate >= today && v.NextDueDate <= today.AddDays(30));
+
+                <tr>
+                    <td>
+                        @if (pet.PhotoPath != null)
+                        {
+                            <img src="@pet.PhotoPath" alt="@pet.Name" class="rounded" style="width: 50px; height: 50px; object-fit: cover;" />
+                        }
+                        else
+                        {
+                            <div class="rounded bg-light border text-center text-muted small" style="width: 50px; height: 50px; line-height: 50px;">yok</div>
+                        }
+                    </td>
+                    <td class="fw-semibold">@pet.Name</td>
+                    <td>@pet.Species @(pet.Breed != null ? "/ " + pet.Breed : "")</td>
+                    <td>@pet.AgeText</td>
+                    <td>@(pet.WeightKg != null ? pet.WeightKg.Value.ToString("0.##") + " kg" : "-")</td>
+                    @if (isAdmin)
+                    {
+                        <td>@pet.Owner?.FirstName @pet.Owner?.LastName</td>
+                    }
+                    <td>
+                        @if (late > 0)
+                        {
+                            <span class="badge text-bg-danger">@late gecikmiş</span>
+                        }
+                        @if (soon > 0)
+                        {
+                            <span class="badge text-bg-warning">@soon yaklaşan</span>
+                        }
+                        @if (late == 0 && soon == 0)
+                        {
+                            <span class="badge text-bg-success">Güncel</span>
+                        }
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Details" asp-route-id="@pet.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                        <a asp-action="Edit" asp-route-id="@pet.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                        <a asp-action="Delete" asp-route-id="@pet.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

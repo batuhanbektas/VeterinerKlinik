@@ -56,6 +56,8 @@ dotnet run
 
 Kayıt sayfasından kayıt olan herkes otomatik olarak **Üye** rolü alır.
 
+Üyeler sadece kendi hayvanlarını ve aşı kayıtlarını görebilir. Örneğin Ali olarak giriş yapıp adres çubuğundaki id'yi Boncuk'un id'siyle değiştirirsen 404 döner. Hayvan fotoğrafları `wwwroot/uploads/pets` klasörüne kaydedilir ve git'e eklenmez.
+
 ## Proje Yapısı
 
 ```
@@ -64,6 +66,7 @@ VeterinerKlinik/
 ├── Models/ViewModels/ Form modelleri (giriş, kayıt...)
 ├── Data/              ApplicationDbContext, DbSeeder (seed), Türkçe Identity hata mesajları
 ├── Migrations/        EF Core migration dosyaları
+├── Services/          İş kuralları (müsaitlik, sahiplik kontrolü...), controller'lar bunları çağırır
 ├── Controllers/       MVC controller'ları
 └── Views/             Razor görünümleri
 ```

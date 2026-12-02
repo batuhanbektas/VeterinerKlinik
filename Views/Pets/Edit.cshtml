@@ -1,0 +1,36 @@
+@model Pet
+@{
+    ViewData["Title"] = "Hayvanı Düzenle";
+    Layout = User.IsInRole(Roles.Admin) ? "_AdminLayout" : "_MemberLayout";
+}
+
+<h1 class="h3 mb-3">@Model.Name - Düzenle</h1>
+
+<div class="card col-lg-7">
+    <div class="card-body">
+        <form asp-action="Edit" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <input type="hidden" asp-for="Id" />
+
+            @if (Model.PhotoPath != null)
+            {
+                <div class="mb-3 d-flex align-items-center gap-3">
+                    <img src="@Model.PhotoPath" alt="@Model.Name" class="rounded border" style="width: 90px; height: 90px; object-fit: cover;" />
+                    <div class="form-check">
+                        <input type="checkbox" id="removePhoto" name="removePhoto" value="true" class="form-check-input" />
+                        <label for="removePhoto" class="form-check-label">Mevcut fotoğrafı kaldır</label>
+                    </div>
+                </div>
+            }
+
+            <partial name="_PetFormFields" model="Model" />
+
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

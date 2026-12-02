@@ -1,0 +1,30 @@
+@model VaccinationRecord
+
+<div class="mb-3">
+    <label asp-for="VaccineName" class="form-label"></label>
+    <input asp-for="VaccineName" class="form-control" list="vaccineList" placeholder="örn. Kuduz" />
+    <datalist id="vaccineList">
+        <option value="Kuduz"></option>
+        <option value="Karma Aşı"></option>
+        <option value="Lösemi (FeLV)"></option>
+        <option value="Bronşin"></option>
+        <option value="Lyme"></option>
+        <option value="İç Parazit"></option>
+        <option value="Dış Parazit"></option>
+    </datalist>
+    <span asp-validation-for="VaccineName" class="text-danger small"></span>
+</div>
+
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="AdministeredDate" class="form-label"></label>
+        <input asp-for="AdministeredDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+        <span asp-validation-for="AdministeredDate" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6 mb-3">
+        <label asp-for="NextDueDate" class="form-label"></label>
+        <input asp-for="NextDueDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+        <div class="form-text">Tek dozluk aşıysa boş bırak.</div>
+        <span asp-validation-for="NextDueDate" class="text-danger small"></span>
+    </div>
+</div>
