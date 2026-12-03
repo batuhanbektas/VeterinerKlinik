@@ -20,8 +20,10 @@
             <a asp-controller="Pets" asp-action="Index"
                class="list-group-item list-group-item-action @(controller == "Pets" || controller == "Vaccinations" ? "active" : "")">Evcil Hayvanlar</a>
 
+            <a asp-controller="Appointments" asp-action="Index"
+               class="list-group-item list-group-item-action @(controller == "Appointments" ? "active" : "")">Randevular</a>
+
             @* sonraki aşamalarda eklenecek sayfalar *@
-            <span class="list-group-item text-muted">Randevular <small>(yakında)</small></span>
             <span class="list-group-item text-muted">Raporlar <small>(yakında)</small></span>
         </div>
     </div>

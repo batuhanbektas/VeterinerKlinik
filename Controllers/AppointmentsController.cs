@@ -1,0 +1,151 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using VetClinic.Models;
+using VetClinic.Models.Entities;
+using VetClinic.Models.ViewModels;
+using VetClinic.Services;
+
+namespace VetClinic.Controllers;
+
+[Authorize(Roles = Roles.Admin + "," + Roles.Uye)]
+public class AppointmentsController : Controller
+{
+    private readonly IAppointmentService _appointmentService;
+    private readonly IPetService _petService;
+    private readonly UserManager<ApplicationUser> _userManager;
+
+    public AppointmentsController(IAppointmentService appointmentService, IPetService petService, UserManager<ApplicationUser> userManager)
+    {
+        _appointmentService = appointmentService;
+        _petService = petService;
+        _userManager = userManager;
+    }
+
+    private string CurrentUserId => _userManager.GetUserId(User)!;
+    private bool IsAdmin => User.IsInRole(Roles.Admin);
+
+    public async Task<IActionResult> Index()
+    {
+        var appointments = await _appointmentService.GetAppointmentsAsync(CurrentUserId, IsAdmin);
+        return View(appointments);
+    }
+
+    public async Task<IActionResult> Details(int id)
+    {
+        var appointment = await _appointmentService.GetAsync(id, CurrentUserId, IsAdmin);
+        if (appointment == null)
+            return NotFound();
+
+        return View(appointment);
+    }
+
+    public async Task<IActionResult> Create(int? petId, int? serviceId, DateOnly? date)
+    {
+        var model = new AppointmentCreateViewModel
+        {
+            PetId = petId,
+            ServiceId = serviceId,
+            Date = date ?? DateOnly.FromDateTime(DateTime.Today.AddDays(1))
+        };
+
+        if (serviceId != null && date != null)
+        {
+            if (petId == null)
+                ModelState.AddModelError(nameof(model.PetId), "Evcil hayvan seçmelisin.");
+
+            if (date < DateOnly.FromDateTime(DateTime.Today))
+                ModelState.AddModelError(nameof(model.Date), "Geçmiş bir tarih seçilemez.");
+
+            if (ModelState.IsValid)
+            {
+                model.AvailableVets = await _appointmentService.GetAvailableVetsAsync(serviceId.Value, date.Value);
+                model.Searched = true;
+            }
+        }
+
+        await LoadListsAsync(model);
+        return View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(AppointmentCreateViewModel model)
+    {
+        if (model.VeterinarianId == null || model.Time == null)
+            ModelState.AddModelError(string.Empty, "Hekim ve saat seçmelisin.");
+
+        if (ModelState.IsValid)
+        {
+            var appointment = new Appointment
+            {
+                PetId = model.PetId!.Value,
+                ServiceId = model.ServiceId!.Value,
+                VeterinarianId = model.VeterinarianId!.Value,
+                StartTime = model.Date!.Value.ToDateTime(model.Time!.Value)
+            };
+
+            var error = await _appointmentService.CreateAsync(appointment, CurrentUserId, IsAdmin);
+            if (error == null)
+            {
+                TempData["Success"] = "Randevu oluşturuldu. Hekim onayladığında kesinleşecek.";
+                return RedirectToAction(nameof(Details), new { id = appointment.Id });
+            }
+
+            ModelState.AddModelError(string.Empty, error);
+        }
+
+        if (model.ServiceId != null && model.Date != null)
+        {
+            model.AvailableVets = await _appointmentService.GetAvailableVetsAsync(model.ServiceId.Value, model.Date.Value);
+            model.Searched = true;
+        }
+
+        await LoadListsAsync(model);
+        return View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Cancel(int id)
+    {
+        var appointment = await _appointmentService.GetAsync(id, CurrentUserId, IsAdmin);
+        if (appointment == null)
+            return NotFound();
+
+        var error = await _appointmentService.CancelAsync(appointment);
+        if (error != null)
+            TempData["Error"] = error;
+        else
+            TempData["Success"] = "Randevu iptal edildi.";
+
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    private async Task LoadListsAsync(AppointmentCreateViewModel model)
+    {
+        var pets = await _petService.GetPetsAsync(CurrentUserId, IsAdmin);
+
+        var petItems = pets.Select(p => new
+        {
+            p.Id,
+            Text = IsAdmin ? $"{p.Name} ({p.Owner?.FirstName} {p.Owner?.LastName})" : $"{p.Name} ({p.Species})"
+        });
+
+        ViewBag.Pets = new SelectList(petItems, "Id", "Text", model.PetId);
+        ViewBag.PetCount = pets.Count;
+
+        var services = await _appointmentService.GetServicesAsync();
+
+        var serviceItems = services.Select(s => new
+        {
+            s.Id,
+            Text = $"{s.Name} ({s.DurationMinutes} dk, {s.Price:C0})"
+        });
+
+        ViewBag.Services = new SelectList(serviceItems, "Id", "Text", model.ServiceId);
+        ViewBag.SelectedService = services.FirstOrDefault(s => s.Id == model.ServiceId);
+        ViewBag.SelectedPet = pets.FirstOrDefault(p => p.Id == model.PetId);
+    }
+}

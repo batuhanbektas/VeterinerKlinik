@@ -1,0 +1,14 @@
+using VetClinic.Models;
+using VetClinic.Models.Entities;
+
+namespace VetClinic.Services;
+
+public interface IAppointmentService
+{
+    Task<List<Appointment>> GetAppointmentsAsync(string userId, bool isAdmin);
+    Task<Appointment?> GetAsync(int id, string userId, bool isAdmin);
+    Task<List<Service>> GetServicesAsync();
+    Task<List<AvailableVet>> GetAvailableVetsAsync(int serviceId, DateOnly date);
+    Task<string?> CreateAsync(Appointment appointment, string userId, bool isAdmin);
+    Task<string?> CancelAsync(Appointment appointment);
+}

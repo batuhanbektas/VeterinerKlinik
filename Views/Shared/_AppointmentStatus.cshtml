@@ -1,0 +1,21 @@
+@model AppointmentStatus
+@{
+    string css = Model switch
+    {
+        AppointmentStatus.Bekliyor => "text-bg-warning",
+        AppointmentStatus.Onaylandi => "text-bg-success",
+        AppointmentStatus.Reddedildi => "text-bg-danger",
+        AppointmentStatus.Tamamlandi => "text-bg-primary",
+        _ => "text-bg-secondary"
+    };
+
+    string text = Model switch
+    {
+        AppointmentStatus.Bekliyor => "Bekliyor",
+        AppointmentStatus.Onaylandi => "Onaylandı",
+        AppointmentStatus.Reddedildi => "Reddedildi",
+        AppointmentStatus.Tamamlandi => "Tamamlandı",
+        _ => "İptal"
+    };
+}
+<span class="badge @css">@text</span>

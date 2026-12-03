@@ -13,6 +13,7 @@
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h3 mb-0">@Model.Name</h1>
     <div>
+        <a asp-controller="Appointments" asp-action="Create" asp-route-petId="@Model.Id" class="btn btn-success">Randevu Al</a>
         <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
         <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>
     </div>

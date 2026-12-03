@@ -1,0 +1,108 @@
+@model AppointmentCreateViewModel
+@{
+    bool isAdmin = User.IsInRole(Roles.Admin);
+    ViewData["Title"] = "Randevu Al";
+    Layout = isAdmin ? "_AdminLayout" : "_MemberLayout";
+
+    int petCount = (int)ViewBag.PetCount;
+    var selectedService = ViewBag.SelectedService as Service;
+    var selectedPet = ViewBag.SelectedPet as Pet;
+    bool hasFormError = ViewData.ModelState.ContainsKey(string.Empty) && ViewData.ModelState[string.Empty]!.Errors.Count > 0;
+}
+
+<h1 class="h3 mb-3">Randevu Al</h1>
+
+@if (petCount == 0)
+{
+    <div class="alert alert-info">
+        Randevu alabilmek için önce bir evcil hayvan eklemelisin.
+        <a asp-controller="Pets" asp-action="Create" class="alert-link">Hayvan ekle</a>
+    </div>
+}
+else
+{
+    if (hasFormError)
+    {
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    }
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form asp-action="Create" method="get" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label asp-for="PetId" class="form-label"></label>
+                    <select asp-for="PetId" asp-items="ViewBag.Pets" class="form-select">
+                        <option value="">-- Hayvan seç --</option>
+                    </select>
+                    <span asp-validation-for="PetId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="ServiceId" class="form-label"></label>
+                    <select asp-for="ServiceId" asp-items="ViewBag.Services" class="form-select">
+                        <option value="">-- Hizmet seç --</option>
+                    </select>
+                    <span asp-validation-for="ServiceId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-2">
+                    <label asp-for="Date" class="form-label"></label>
+                    <input asp-for="Date" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control"
+                           min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="Date" class="text-danger small"></span>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">Uygun Saatler</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    if (Model.Searched && Model.Date != null)
+    {
+        <h2 class="h5 mb-1">@Model.Date.Value.ToString("d MMMM yyyy, dddd") için uygun saatler</h2>
+        if (selectedService != null && selectedPet != null)
+        {
+            <p class="text-muted">
+                @selectedPet.Name · @selectedService.Name (@selectedService.DurationMinutes dk, @selectedService.Price.ToString("C0"))
+            </p>
+        }
+
+        if (Model.AvailableVets.Count == 0)
+        {
+            <div class="alert alert-warning">
+                Bu tarihte bu hizmet için boş saat bulunamadı. Başka bir gün dene.
+            </div>
+        }
+        else
+        {
+            <p class="small text-muted">Saate tıklayınca randevu "Bekliyor" olarak oluşur, hekim onayladığında kesinleşir.</p>
+
+            foreach (var vet in Model.AvailableVets)
+            {
+                <div class="card mb-3">
+                    <div class="card-header fw-semibold">@vet.Name</div>
+                    <div class="card-body">
+                        <form asp-action="Create" method="post">
+                            <input type="hidden" name="PetId" value="@Model.PetId" />
+                            <input type="hidden" name="ServiceId" value="@Model.ServiceId" />
+                            <input type="hidden" name="Date" value="@Model.Date.Value.ToString("yyyy-MM-dd")" />
+                            <input type="hidden" name="VeterinarianId" value="@vet.VeterinarianId" />
+
+                            <div class="d-flex flex-wrap gap-2">
+                                @foreach (var time in vet.Times)
+                                {
+                                    var t = time.ToString("HH:mm");
+                                    <button type="submit" name="Time" value="@t" class="btn btn-outline-primary btn-sm"
+                                            onclick="return confirm('@vet.Name ile saat @t için randevu oluşturulsun mu?');">@t</button>
+                                }
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            }
+        }
+    }
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

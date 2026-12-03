@@ -58,6 +58,18 @@ Kayıt sayfasından kayıt olan herkes otomatik olarak **Üye** rolü alır.
 
 Üyeler sadece kendi hayvanlarını ve aşı kayıtlarını görebilir. Örneğin Ali olarak giriş yapıp adres çubuğundaki id'yi Boncuk'un id'siyle değiştirirsen 404 döner. Hayvan fotoğrafları `wwwroot/uploads/pets` klasörüne kaydedilir ve git'e eklenmez.
 
+## Randevu Kuralları
+
+Randevu alırken `Services/AppointmentService.cs` şunları kontrol eder, uymuyorsa nedenini gösterir:
+
+- Geçmiş bir tarih/saate randevu alınamaz.
+- Hekim seçilen hizmeti veriyor olmalı.
+- Randevu klinik çalışma saatleri içinde ve hekimin o günkü çalışma aralığında olmalı (hizmet süresi dahil).
+- `[başlangıç, başlangıç + süre)` aralığı hekimin Bekliyor/Onaylandı durumundaki başka bir randevusuyla çakışmamalı. Aynı hayvanın da o saatte başka randevusu olmamalı.
+- Randevu "Bekliyor" olarak oluşur, süre ve ücret o anki hizmet bilgisinden kopyalanır.
+
+Üye, bekleyen veya onaylanmış ve saati gelmemiş randevusunu iptal edebilir.
+
 ## Proje Yapısı
 
 ```

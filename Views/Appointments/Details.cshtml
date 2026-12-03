@@ -1,0 +1,72 @@
+@model Appointment
+@{
+    bool isAdmin = User.IsInRole(Roles.Admin);
+    ViewData["Title"] = "Randevu Detayı";
+    Layout = isAdmin ? "_AdminLayout" : "_MemberLayout";
+
+    var end = Model.StartTime.AddMinutes(Model.DurationMinutes);
+    bool canCancel = (Model.Status == AppointmentStatus.Bekliyor || Model.Status == AppointmentStatus.Onaylandi)
+                     && Model.StartTime > DateTime.Now;
+}
+
+<div class="d-flex align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Randevu Detayı</h1>
+    <partial name="_AppointmentStatus" model="Model.Status" />
+</div>
+
+@if (Model.Status == AppointmentStatus.Bekliyor)
+{
+    <div class="alert alert-info py-2">Bu randevu hekim onayı bekliyor.</div>
+}
+
+<div class="card col-lg-8 mb-3">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Evcil Hayvan</dt>
+            <dd class="col-sm-8">
+                <a asp-controller="Pets" asp-action="Details" asp-route-id="@Model.PetId">@Model.Pet?.Name</a>
+                <span class="text-muted">(@Model.Pet?.Species)</span>
+            </dd>
+
+            @if (isAdmin)
+            {
+                <dt class="col-sm-4">Sahibi</dt>
+                <dd class="col-sm-8">@Model.Pet?.Owner?.FirstName @Model.Pet?.Owner?.LastName <span class="text-muted">(@Model.Pet?.Owner?.Email)</span></dd>
+            }
+
+            <dt class="col-sm-4">Hizmet</dt>
+            <dd class="col-sm-8">@Model.Service?.Name</dd>
+
+            <dt class="col-sm-4">Hekim</dt>
+            <dd class="col-sm-8">Dr. @Model.Veterinarian?.User?.FirstName @Model.Veterinarian?.User?.LastName</dd>
+
+            <dt class="col-sm-4">Tarih</dt>
+            <dd class="col-sm-8">@Model.StartTime.ToString("d MMMM yyyy, dddd")</dd>
+
+            <dt class="col-sm-4">Saat</dt>
+            <dd class="col-sm-8">@Model.StartTime.ToString("HH:mm") - @end.ToString("HH:mm") <span class="text-muted">(@Model.DurationMinutes dk)</span></dd>
+
+            <dt class="col-sm-4">Ücret</dt>
+            <dd class="col-sm-8">@Model.Price.ToString("C")</dd>
+        </dl>
+    </div>
+</div>
+
+@if (Model.ExaminationNote != null)
+{
+    <div class="card col-lg-8 mb-3">
+        <div class="card-header">Muayene Notu</div>
+        <div class="card-body">@Model.ExaminationNote.Note</div>
+    </div>
+}
+
+<div class="d-flex gap-2">
+    <a asp-action="Index" class="btn btn-secondary">Listeye dön</a>
+    @if (canCancel)
+    {
+        <form asp-action="Cancel" asp-route-id="@Model.Id" method="post"
+              onsubmit="return confirm('Randevuyu iptal etmek istediğine emin misin?');">
+            <button type="submit" class="btn btn-outline-danger">Randevuyu İptal Et</button>
+        </form>
+    }
+</div>

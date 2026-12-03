@@ -8,7 +8,8 @@
         <div class="list-group">
             <a asp-controller="Pets" asp-action="Index"
                class="list-group-item list-group-item-action @(controller == "Pets" || controller == "Vaccinations" ? "active" : "")">Hayvanlarım</a>
-            <span class="list-group-item text-muted">Randevularım <small>(yakında)</small></span>
+            <a asp-controller="Appointments" asp-action="Index"
+               class="list-group-item list-group-item-action @(controller == "Appointments" ? "active" : "")">Randevularım</a>
         </div>
     </div>
 
