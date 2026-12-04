@@ -1,0 +1,94 @@
+@model List<Appointment>
+@{
+    ViewData["Title"] = "Randevularım";
+    Layout = "_VetLayout";
+
+    var now = DateTime.Now;
+    var today = DateTime.Today;
+
+    var pending = Model
+        .Where(a => a.Status == AppointmentStatus.Bekliyor && a.StartTime > now)
+        .ToList();
+
+    var todays = Model
+        .Where(a => a.Status == AppointmentStatus.Onaylandi && a.StartTime.Date == today)
+        .ToList();
+
+    var upcoming = Model
+        .Where(a => a.Status == AppointmentStatus.Onaylandi && a.StartTime.Date > today)
+        .ToList();
+
+    var others = Model
+        .Except(pending).Except(todays).Except(upcoming)
+        .OrderByDescending(a => a.StartTime)
+        .ToList();
+}
+
+<h1 class="h3 mb-3">Randevularım</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-4">
+        <div class="card text-bg-warning h-100">
+            <div class="card-body">
+                <div class="small">Onay Bekleyen</div>
+                <div class="fs-2 fw-bold">@pending.Count</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card text-bg-primary h-100">
+            <div class="card-body">
+                <div class="small">Bugün</div>
+                <div class="fs-2 fw-bold">@todays.Count</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="small text-muted">Yaklaşan (Onaylı)</div>
+                <div class="fs-2 fw-bold">@upcoming.Count</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="h5">Onay Bekleyenler</h2>
+@if (pending.Count == 0)
+{
+    <p class="text-muted">Onay bekleyen randevu yok.</p>
+}
+else
+{
+    <partial name="_VetAppointmentTable" model="pending" />
+}
+
+<h2 class="h5 mt-4">Bugünkü Randevular</h2>
+@if (todays.Count == 0)
+{
+    <p class="text-muted">Bugün onaylı randevun yok.</p>
+}
+else
+{
+    <partial name="_VetAppointmentTable" model="todays" />
+}
+
+<h2 class="h5 mt-4">Yaklaşan Randevular</h2>
+@if (upcoming.Count == 0)
+{
+    <p class="text-muted">Yaklaşan onaylı randevu yok.</p>
+}
+else
+{
+    <partial name="_VetAppointmentTable" model="upcoming" />
+}
+
+<h2 class="h5 mt-4">Geçmiş</h2>
+@if (others.Count == 0)
+{
+    <p class="text-muted">Kayıt yok.</p>
+}
+else
+{
+    <partial name="_VetAppointmentTable" model="others" />
+}

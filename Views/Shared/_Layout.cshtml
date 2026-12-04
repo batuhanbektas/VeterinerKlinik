@@ -35,6 +35,9 @@
                         @if (User.IsInRole(Roles.Veteriner))
                         {
                             <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="VetAppointments" asp-action="Index">Randevularım</a>
+                            </li>
+                            <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="Availabilities" asp-action="Index">Çalışma Saatlerim</a>
                             </li>
                         }

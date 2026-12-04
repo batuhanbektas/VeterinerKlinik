@@ -5,6 +5,7 @@
     Layout = isAdmin ? "_AdminLayout" : "_MemberLayout";
 
     var end = Model.StartTime.AddMinutes(Model.DurationMinutes);
+    bool canDecide = isAdmin && Model.Status == AppointmentStatus.Bekliyor && Model.StartTime > DateTime.Now;
     bool canCancel = (Model.Status == AppointmentStatus.Bekliyor || Model.Status == AppointmentStatus.Onaylandi)
                      && Model.StartTime > DateTime.Now;
 }
@@ -17,6 +18,12 @@
 @if (Model.Status == AppointmentStatus.Bekliyor)
 {
     <div class="alert alert-info py-2">Bu randevu hekim onayı bekliyor.</div>
+}
+else if (Model.Status == AppointmentStatus.Reddedildi && !isAdmin)
+{
+    <div class="alert alert-danger py-2">
+        Bu randevu reddedildi. Başka bir saat için <a asp-action="Create" asp-route-petId="@Model.PetId" class="alert-link">yeni randevu alabilirsin</a>.
+    </div>
 }
 
 <div class="card col-lg-8 mb-3">
@@ -62,6 +69,16 @@
 
 <div class="d-flex gap-2">
     <a asp-action="Index" class="btn btn-secondary">Listeye dön</a>
+    @if (canDecide)
+    {
+        <form asp-controller="VetAppointments" asp-action="Approve" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="btn btn-success">Onayla</button>
+        </form>
+        <form asp-controller="VetAppointments" asp-action="Reject" asp-route-id="@Model.Id" method="post"
+              onsubmit="return confirm('Randevuyu reddetmek istediğine emin misin?');">
+            <button type="submit" class="btn btn-outline-danger">Reddet</button>
+        </form>
+    }
     @if (canCancel)
     {
         <form asp-action="Cancel" asp-route-id="@Model.Id" method="post"

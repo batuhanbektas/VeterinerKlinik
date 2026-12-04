@@ -155,6 +155,73 @@ public class AppointmentService : IAppointmentService
         return null;
     }
 
+    public async Task<List<Appointment>> GetVetAppointmentsAsync(string userId)
+    {
+        return await _context.Appointments
+            .Include(a => a.Pet).ThenInclude(p => p!.Owner)
+            .Include(a => a.Service)
+            .Include(a => a.ExaminationNote)
+            .Where(a => a.Veterinarian!.UserId == userId)
+            .OrderBy(a => a.StartTime)
+            .ToListAsync();
+    }
+
+    public async Task<Appointment?> GetForVetAsync(int id, string userId, bool isAdmin)
+    {
+        return await _context.Appointments
+            .Include(a => a.Pet).ThenInclude(p => p!.Owner)
+            .Include(a => a.Service)
+            .Include(a => a.Veterinarian).ThenInclude(v => v!.User)
+            .Include(a => a.ExaminationNote)
+            .FirstOrDefaultAsync(a => a.Id == id && (isAdmin || a.Veterinarian!.UserId == userId));
+    }
+
+    public async Task<string?> ApproveAsync(Appointment appointment)
+    {
+        if (appointment.Status != AppointmentStatus.Bekliyor)
+            return "Sadece bekleyen randevular onaylanabilir.";
+
+        if (appointment.StartTime <= DateTime.Now)
+            return "Saati geçmiş bir randevu onaylanamaz, reddedebilirsin.";
+
+        appointment.Status = AppointmentStatus.Onaylandi;
+        await _context.SaveChangesAsync();
+        return null;
+    }
+
+    public async Task<string?> RejectAsync(Appointment appointment)
+    {
+        if (appointment.Status != AppointmentStatus.Bekliyor)
+            return "Sadece bekleyen randevular reddedilebilir.";
+
+        appointment.Status = AppointmentStatus.Reddedildi;
+        await _context.SaveChangesAsync();
+        return null;
+    }
+
+    public async Task<string?> SaveNoteAsync(Appointment appointment, string note)
+    {
+        if (appointment.Status == AppointmentStatus.Onaylandi)
+        {
+            if (appointment.StartTime.Date > DateTime.Today)
+                return "Randevu gününden önce muayene notu girilemez.";
+
+            appointment.Status = AppointmentStatus.Tamamlandi;
+        }
+        else if (appointment.Status != AppointmentStatus.Tamamlandi)
+        {
+            return "Sadece onaylanmış veya tamamlanmış randevulara muayene notu girilebilir.";
+        }
+
+        if (appointment.ExaminationNote == null)
+            appointment.ExaminationNote = new ExaminationNote { Note = note.Trim() };
+        else
+            appointment.ExaminationNote.Note = note.Trim();
+
+        await _context.SaveChangesAsync();
+        return null;
+    }
+
     private async Task<string?> CheckAsync(Appointment appointment, Pet pet, Service service, Veterinarian vet)
     {
         var start = appointment.StartTime;

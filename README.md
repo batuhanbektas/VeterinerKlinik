@@ -70,6 +70,14 @@ Randevu alırken `Services/AppointmentService.cs` şunları kontrol eder, uymuyo
 
 Üye, bekleyen veya onaylanmış ve saati gelmemiş randevusunu iptal edebilir.
 
+## Onay / Red ve Muayene Notu
+
+- Veteriner, **Randevularım** sayfasında sadece kendi randevularını görür (onay bekleyen, bugünkü, yaklaşan, geçmiş).
+- Bekleyen ve saati geçmemiş randevuyu ilgili veteriner veya Admin **onaylar / reddeder**.
+- Onaylanmış randevuya randevu günü geldiğinde veteriner muayene notu girer; not kaydedilince randevu **Tamamlandı** olur. Not sonradan düzenlenebilir.
+- Bir veteriner URL'deki id'yi değiştirerek başka hekimin randevusunu açamaz (404).
+- Üye, randevusunun durumunu ve muayene notunu kendi randevu detayında görür.
+
 ## Proje Yapısı
 
 ```

@@ -1,0 +1,40 @@
+@model ExaminationNote
+@{
+    var appointment = (Appointment)ViewBag.Appointment;
+    bool isNew = appointment.ExaminationNote == null;
+    ViewData["Title"] = isNew ? "Muayene Notu Gir" : "Muayene Notunu Düzenle";
+    Layout = "_VetLayout";
+}
+
+<h1 class="h3 mb-1">@ViewData["Title"]</h1>
+<p class="text-muted">
+    @appointment.Pet?.Name (@appointment.Pet?.Species) - @appointment.Service?.Name,
+    @appointment.StartTime.ToString("dd.MM.yyyy HH:mm")
+</p>
+
+@if (appointment.Status == AppointmentStatus.Onaylandi)
+{
+    <div class="alert alert-info py-2">Notu kaydettiğinde randevu "Tamamlandı" olarak işaretlenecek.</div>
+}
+
+<div class="card col-lg-8">
+    <div class="card-body">
+        <form asp-action="Note" asp-route-id="@appointment.Id" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Note" class="form-label"></label>
+                <textarea asp-for="Note" class="form-control" rows="6"
+                          placeholder="Bulgular, uygulanan tedavi, öneriler..."></textarea>
+                <span asp-validation-for="Note" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Details" asp-route-id="@appointment.Id" class="btn btn-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

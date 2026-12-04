@@ -11,4 +11,10 @@ public interface IAppointmentService
     Task<List<AvailableVet>> GetAvailableVetsAsync(int serviceId, DateOnly date);
     Task<string?> CreateAsync(Appointment appointment, string userId, bool isAdmin);
     Task<string?> CancelAsync(Appointment appointment);
+
+    Task<List<Appointment>> GetVetAppointmentsAsync(string userId);
+    Task<Appointment?> GetForVetAsync(int id, string userId, bool isAdmin);
+    Task<string?> ApproveAsync(Appointment appointment);
+    Task<string?> RejectAsync(Appointment appointment);
+    Task<string?> SaveNoteAsync(Appointment appointment, string note);
 }

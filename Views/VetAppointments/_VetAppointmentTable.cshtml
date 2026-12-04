@@ -1,0 +1,53 @@
+@model List<Appointment>
+@{
+    var now = DateTime.Now;
+    var today = DateTime.Today;
+    var returnUrl = Url.Action("Index", "VetAppointments");
+}
+
+<table class="table table-hover align-middle bg-white">
+    <thead class="table-light">
+        <tr>
+            <th>Tarih</th>
+            <th>Saat</th>
+            <th>Hayvan</th>
+            <th>Sahibi</th>
+            <th>Hizmet</th>
+            <th>Durum</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var a in Model)
+        {
+            bool canDecide = a.Status == AppointmentStatus.Bekliyor && a.StartTime > now;
+            bool needsNote = a.Status == AppointmentStatus.Onaylandi && a.StartTime.Date <= today;
+
+            <tr>
+                <td>@a.StartTime.ToString("dd.MM.yyyy ddd")</td>
+                <td>@a.StartTime.ToString("HH:mm") - @a.StartTime.AddMinutes(a.DurationMinutes).ToString("HH:mm")</td>
+                <td>@a.Pet?.Name <span class="text-muted small">(@a.Pet?.Species)</span></td>
+                <td>@a.Pet?.Owner?.FirstName @a.Pet?.Owner?.LastName</td>
+                <td>@a.Service?.Name</td>
+                <td><partial name="_AppointmentStatus" model="a.Status" /></td>
+                <td class="text-end text-nowrap">
+                    @if (canDecide)
+                    {
+                        <form asp-action="Approve" asp-route-id="@a.Id" asp-route-returnUrl="@returnUrl" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                        </form>
+                        <form asp-action="Reject" asp-route-id="@a.Id" asp-route-returnUrl="@returnUrl" method="post" class="d-inline"
+                              onsubmit="return confirm('Randevuyu reddetmek istediğine emin misin?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
+                        </form>
+                    }
+                    @if (needsNote)
+                    {
+                        <a asp-action="Note" asp-route-id="@a.Id" class="btn btn-sm btn-primary">Muayene Notu</a>
+                    }
+                    <a asp-action="Details" asp-route-id="@a.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
