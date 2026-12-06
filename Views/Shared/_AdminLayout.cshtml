@@ -24,7 +24,8 @@
                class="list-group-item list-group-item-action @(controller == "Appointments" ? "active" : "")">Randevular</a>
 
             @* sonraki aşamalarda eklenecek sayfalar *@
-            <span class="list-group-item text-muted">Raporlar <small>(yakında)</small></span>
+            <a asp-controller="Reports" asp-action="Services"
+               class="list-group-item list-group-item-action @(controller == "Reports" ? "active" : "")">Raporlar</a>
         </div>
     </div>
 

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using VetClinic.Data;
+using VetClinic.DTOs;
 using VetClinic.Models.Entities;
 
 namespace VetClinic.Services;
@@ -45,6 +46,35 @@ public class VaccinationService : IVaccinationService
     {
         _context.VaccinationRecords.Remove(record);
         await _context.SaveChangesAsync();
+    }
+
+    public async Task<List<VaccinationDto>?> GetForPetAsync(int petId, string userId, bool isAdmin)
+    {
+        var ownsPet = await _context.Pets.AnyAsync(p => p.Id == petId && (isAdmin || p.OwnerId == userId));
+        if (!ownsPet)
+            return null;
+
+        var today = DateOnly.FromDateTime(DateTime.Today);
+
+        var records = await _context.VaccinationRecords
+            .Where(v => v.PetId == petId)
+            .OrderByDescending(v => v.AdministeredDate)
+            .ToListAsync();
+
+        return records.Select(v =>
+        {
+            var upcoming = v.NextDueDate.HasValue && v.NextDueDate.Value >= today;
+
+            return new VaccinationDto
+            {
+                Id = v.Id,
+                VaccineName = v.VaccineName,
+                AdministeredDate = v.AdministeredDate,
+                NextDueDate = v.NextDueDate,
+                IsUpcoming = upcoming,
+                DaysUntilDue = upcoming ? v.NextDueDate!.Value.DayNumber - today.DayNumber : null
+            };
+        }).ToList();
     }
 
     private static string? Check(VaccinationRecord record)

@@ -1,0 +1,125 @@
+@{
+    ViewData["Title"] = "Hizmet Raporu";
+}
+
+<h2 class="mb-3">Hizmet Raporu</h2>
+<p class="text-muted">Randevu sayısı iptal ve reddedilenler hariç hesaplanır. Ciro sadece tamamlanmış randevulardan hesaplanır.</p>
+
+<form id="reportForm" class="row g-2 align-items-end mb-3">
+    <div class="col-md-4">
+        <label for="from" class="form-label">Başlangıç</label>
+        <input type="date" id="from" class="form-control" required />
+    </div>
+    <div class="col-md-4">
+        <label for="to" class="form-label">Bitiş</label>
+        <input type="date" id="to" class="form-control" required />
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">Getir</button>
+    </div>
+</form>
+
+<div id="reportError" class="alert alert-danger d-none"></div>
+
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Hizmet</th>
+                <th class="text-end">Randevu</th>
+                <th class="text-end">Ciro</th>
+            </tr>
+        </thead>
+        <tbody id="reportBody"></tbody>
+        <tfoot>
+            <tr class="fw-bold">
+                <td>Toplam</td>
+                <td class="text-end" id="totalCount">0</td>
+                <td class="text-end" id="totalRevenue">₺0,00</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+@section Scripts {
+<script>
+    (function () {
+        var form = document.getElementById("reportForm");
+        var fromInput = document.getElementById("from");
+        var toInput = document.getElementById("to");
+        var errorBox = document.getElementById("reportError");
+        var body = document.getElementById("reportBody");
+        var moneyFormat = new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" });
+
+        function formatDate(d) {
+            var month = String(d.getMonth() + 1).padStart(2, "0");
+            var day = String(d.getDate()).padStart(2, "0");
+            return d.getFullYear() + "-" + month + "-" + day;
+        }
+
+        var today = new Date();
+        fromInput.value = formatDate(new Date(today.getFullYear(), today.getMonth(), 1));
+        toInput.value = formatDate(today);
+
+        form.addEventListener("submit", function (e) {
+            e.preventDefault();
+            loadReport();
+        });
+
+        async function loadReport() {
+            errorBox.classList.add("d-none");
+
+            var url = "/api/reports/services?from=" + fromInput.value + "&to=" + toInput.value;
+            var response = await fetch(url, { headers: { "Accept": "application/json" } });
+
+            if (!response.ok) {
+                var message = await response.text();
+                errorBox.textContent = message || "Rapor alınamadı (" + response.status + ").";
+                errorBox.classList.remove("d-none");
+                return;
+            }
+
+            render(await response.json());
+        }
+
+        function render(rows) {
+            body.innerHTML = "";
+            var totalCount = 0;
+            var totalRevenue = 0;
+
+            if (rows.length === 0) {
+                var empty = document.createElement("tr");
+                var cell = document.createElement("td");
+                cell.colSpan = 3;
+                cell.className = "text-center text-muted";
+                cell.textContent = "Bu tarih aralığında randevu yok.";
+                empty.appendChild(cell);
+                body.appendChild(empty);
+            }
+
+            rows.forEach(function (row) {
+                totalCount += row.appointmentCount;
+                totalRevenue += row.revenue;
+
+                var tr = document.createElement("tr");
+                tr.appendChild(createCell(row.serviceName, ""));
+                tr.appendChild(createCell(row.appointmentCount, "text-end"));
+                tr.appendChild(createCell(moneyFormat.format(row.revenue), "text-end"));
+                body.appendChild(tr);
+            });
+
+            document.getElementById("totalCount").textContent = totalCount;
+            document.getElementById("totalRevenue").textContent = moneyFormat.format(totalRevenue);
+        }
+
+        function createCell(text, className) {
+            var td = document.createElement("td");
+            td.textContent = text;
+            if (className) td.className = className;
+            return td;
+        }
+
+        loadReport();
+    })();
+</script>
+}
