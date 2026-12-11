@@ -1,8 +1,11 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using VetClinic.Data;
+using VetClinic.Mcp;
 using VetClinic.Models.Entities;
 using VetClinic.Services;
 
@@ -61,6 +64,9 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 
+builder.Services.AddAuthentication()
+    .AddScheme<AuthenticationSchemeOptions, McpTokenHandler>(McpTokenHandler.SchemeName, null);
+
 builder.Services.AddControllersWithViews(options =>
 {
     // model binding hata mesajları varsayılanda ingilizce, türkçeye çevirdim
@@ -75,6 +81,12 @@ builder.Services.AddScoped<IVaccinationService, VaccinationService>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 builder.Services.AddScoped<IVeterinarianService, VeterinarianService>();
 builder.Services.AddScoped<IReportService, ReportService>();
+builder.Services.AddScoped<IApiTokenService, ApiTokenService>();
+
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddMcpServer()
+    .WithHttpTransport(options => options.Stateless = true)
+    .WithTools<VetClinicTools>();
 
 var app = builder.Build();
 
@@ -113,5 +125,8 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+app.MapMcp("/mcp")
+    .RequireAuthorization(new AuthorizeAttribute { AuthenticationSchemes = McpTokenHandler.SchemeName });
 
 app.Run();

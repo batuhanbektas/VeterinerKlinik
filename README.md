@@ -78,15 +78,104 @@ Randevu alırken `Services/AppointmentService.cs` şunları kontrol eder, uymuyo
 - Bir veteriner URL'deki id'yi değiştirerek başka hekimin randevusunu açamaz (404).
 - Üye, randevusunun durumunu ve muayene notunu kendi randevu detayında görür.
 
+## MCP Sunucusu
+
+Uygulama `/mcp` adresinde bir MCP sunucusu çalıştırır (`ModelContextProtocol.AspNetCore`, Streamable HTTP, stateless). Araçlar MVC ve REST API ile aynı servisleri kullanır, yani randevu kuralları burada da aynen geçerlidir.
+
+**Yetkilendirme:** Her kullanıcı **Profilim** sayfasından (navbar'daki "Merhaba, ..." linki) kendine özel bir token üretir. İstekte `Authorization: Bearer <token>` başlığı gönderilir. Token yoksa veya yanlışsa `401` döner. Veritabanında token'ın kendisi değil SHA-256 özeti tutulur (`AspNetUserTokens` tablosu), bu yüzden token sadece üretildiği anda bir kez gösterilir. Yeni token üretilince eskisi geçersiz olur. Araçlar sadece token sahibinin verisini döndürür.
+
+| Araç | Açıklama |
+|---|---|
+| `hizmetler()` | Hizmetleri id, süre ve ücretle listeler |
+| `uygun_saatler(hizmetId, tarih)` | O gün o hizmet için müsait hekimler ve boş saatler (`tarih`: `yyyy-MM-dd`) |
+| `asi_takvimi(hayvanAdi)` | Kullanıcının o isimdeki hayvanının yapılan ve yaklaşan aşıları |
+| `randevu_olustur(hayvanAdi, hizmetId, hekimId, tarihSaat)` | "Bekliyor" randevu oluşturur, uygun değilse nedenini döner (`tarihSaat`: `yyyy-MM-dd HH:mm`) |
+| `randevularim()` | Bekleyen ve onaylanmış yaklaşan randevular |
+
+### MCP Inspector ile test
+
+1. Uygulamayı çalıştır: `dotnet run --launch-profile http` (adres `http://localhost:5011`).
+2. Örneğin `ali.demir@example.com` ile giriş yap, **Profilim → Token Oluştur** ile token al.
+3. Başka bir terminalde: `npx @modelcontextprotocol/inspector`
+4. Açılan sayfada **Transport Type:** Streamable HTTP, **URL:** `http://localhost:5011/mcp`. Authentication kısmında header adı `Authorization`, değeri `Bearer <token>`. **Connect** de.
+5. **Tools → List Tools** ile araçları gör, örneğin `asi_takvimi` için `hayvanAdi = Pamuk` ile çalıştır.
+6. Token olmadan bağlanmayı dene, `401` almalısın. Zeynep'in hayvanı `Boncuk`'u Ali'nin token'ıyla sorgularsan "bulunamadı" döner.
+
+### MCP Inspector ekran görüntüleri
+
+`ali.demir@example.com` kullanıcısının token'ı ile MCP Inspector'dan yapılan çağrılar:
+
+**Bağlantı ve araç listesi:** Token ile bağlanınca 5 araç listeleniyor.
+
+![MCP araç listesi](docs/screenshots/mcp-araclar.png)
+
+**hizmetler():**
+
+![hizmetler](docs/screenshots/mcp-hizmetler.png)
+
+**asi_takvimi("Pamuk"):** yaklaşan aşılar kalan gün sayısıyla, yapılan aşılar sonraki doz tarihiyle geliyor.
+
+![asi_takvimi](docs/screenshots/mcp-asi-takvimi.png)
+
+**asi_takvimi("boncuk"):** Boncuk başka bir üyenin (Zeynep) hayvanı olduğu için bulunamıyor, kullanıcı sadece kendi hayvanlarını görüyor.
+
+![sahiplik kontrolü](docs/screenshots/mcp-sahiplik-kontrolu.png)
+
+**uygun_saatler(1, "2026-12-14"):** Genel Muayene için o gün müsait hekimler ve boş saatler.
+
+![uygun_saatler](docs/screenshots/mcp-uygun-saatler.png)
+
+**randevu_olustur("Pamuk", 1, 2, "2026-12-14 10:00"):** veri yazan araç, randevu "Bekliyor" olarak oluşuyor.
+
+![randevu_olustur](docs/screenshots/mcp-randevu-olustur.png)
+
+**Aynı randevu tekrar gönderilince:** çakışma kontrolü hizmet süresini hesaba katıp nedenini açıklıyor.
+
+![çakışma](docs/screenshots/mcp-cakisma.png)
+
+**Hekimin çalışmadığı bir gün seçilince:** müsaitlik kontrolü.
+
+![müsaitlik](docs/screenshots/mcp-musaitlik.png)
+
+**randevularim():** yeni randevu yaklaşan randevular listesinde.
+
+![randevularim](docs/screenshots/mcp-randevularim.png)
+
+### Claude Desktop ile test
+
+Claude Desktop uzak sunucuya `mcp-remote` köprüsüyle bağlanır (Node.js gerekir). **Settings → Developer → Edit Config** ile `claude_desktop_config.json` dosyasına ekle (aynı örnek Profilim sayfasında da var):
+
+```json
+{
+  "mcpServers": {
+    "vetclinic": {
+      "command": "npx",
+      "args": [
+        "-y", "mcp-remote", "http://localhost:5011/mcp",
+        "--allow-http",
+        "--header", "Authorization:${AUTH_HEADER}"
+      ],
+      "env": {
+        "AUTH_HEADER": "Bearer <token>"
+      }
+    }
+  }
+}
+```
+
+Claude Desktop'ı yeniden başlat, uygulama çalışırken örneğin şunu yaz: *"Pamuk'un aşı takvimi ne durumda?"* veya *"Yarın Pamuk için genel muayeneye uygun saat var mı, varsa ilk saate randevu al."* `randevu_olustur` veri yazan bir araç olduğu için Claude çalıştırmadan önce onay ister.
+
 ## Proje Yapısı
 
 ```
 VeterinerKlinik/
 ├── Models/Entities/   Veritabanı varlıkları (Pet, Appointment, Veterinarian...)
 ├── Models/ViewModels/ Form modelleri (giriş, kayıt...)
+├── DTOs/              API'nin döndürdüğü veri sınıfları
 ├── Data/              ApplicationDbContext, DbSeeder (seed), Türkçe Identity hata mesajları
 ├── Migrations/        EF Core migration dosyaları
 ├── Services/          İş kuralları (müsaitlik, sahiplik kontrolü...), controller'lar bunları çağırır
-├── Controllers/       MVC controller'ları
+├── Controllers/       MVC controller'ları (Api/ altında REST API)
+├── Mcp/               MCP araçları ve token ile kimlik doğrulama
 └── Views/             Razor görünümleri
 ```

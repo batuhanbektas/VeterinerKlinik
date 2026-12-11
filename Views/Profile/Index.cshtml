@@ -1,0 +1,113 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "Profilim";
+    var token = Model.NewToken ?? "TOKEN_BURAYA";
+}
+
+<partial name="_Alerts" />
+
+<h2 class="mb-4">Profilim</h2>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-header">Hesap Bilgileri</div>
+            <div class="card-body">
+                <dl class="mb-0">
+                    <dt>Ad Soyad</dt>
+                    <dd>@Model.FullName</dd>
+                    <dt>E-posta</dt>
+                    <dd>@Model.Email</dd>
+                    <dt>Rol</dt>
+                    <dd class="mb-0">@Model.Roles</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header">MCP Erişim Token'ı</div>
+            <div class="card-body">
+                <p>
+                    Bu token ile Claude Desktop gibi bir yapay zeka asistanını hesabına bağlayabilirsin.
+                    Asistan sadece senin hayvanlarını, aşılarını ve randevularını görebilir, senin adına randevu oluşturabilir.
+                </p>
+
+                <p class="mb-1">MCP adresi:</p>
+                <p><code>@Model.McpUrl</code></p>
+
+                @if (Model.NewToken != null)
+                {
+                    <div class="alert alert-warning">
+                        <strong>Token'ını şimdi kopyala!</strong> Güvenlik için veritabanında sadece özeti tutuluyor, bu sayfadan çıkınca tekrar göremezsin.
+                        <div class="input-group mt-2">
+                            <input id="tokenInput" type="text" class="form-control font-monospace" value="@Model.NewToken" readonly />
+                            <button type="button" id="copyBtn" class="btn btn-outline-secondary">Kopyala</button>
+                        </div>
+                    </div>
+                }
+                else if (Model.HasToken)
+                {
+                    <p class="text-success">Aktif bir token'ın var.</p>
+                }
+                else
+                {
+                    <p class="text-muted">Henüz token oluşturmadın.</p>
+                }
+
+                <div class="d-flex gap-2">
+                    @if (Model.HasToken)
+                    {
+                        <form asp-action="CreateToken" method="post" onsubmit="return confirm('Yeni token oluşturulunca eskisi çalışmayacak. Devam edilsin mi?');">
+                            <button type="submit" class="btn btn-primary">Yeni Token Oluştur</button>
+                        </form>
+                        <form asp-action="DeleteToken" method="post" onsubmit="return confirm('Token silinsin mi?');">
+                            <button type="submit" class="btn btn-outline-danger">Token'ı Sil</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-action="CreateToken" method="post">
+                            <button type="submit" class="btn btn-primary">Token Oluştur</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mt-4">
+            <div class="card-header">Claude Desktop Ayarı</div>
+            <div class="card-body">
+                <p>
+                    <code>claude_desktop_config.json</code> dosyasına aşağıdakini ekle, sonra Claude Desktop'ı yeniden başlat.
+                    Node.js kurulu olmalı.
+                </p>
+<pre class="bg-light p-3 border rounded small mb-0">{
+  "mcpServers": {
+    "vetclinic": {
+      "command": "npx",
+      "args": [
+        "-y", "mcp-remote", "@Model.McpUrl",
+        "--allow-http",
+        "--header", "Authorization:${AUTH_HEADER}"
+      ],
+      "env": {
+        "AUTH_HEADER": "Bearer @token"
+      }
+    }
+  }
+}</pre>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $("#copyBtn").on("click", function () {
+            navigator.clipboard.writeText($("#tokenInput").val());
+            $(this).text("Kopyalandı");
+        });
+    </script>
+}
