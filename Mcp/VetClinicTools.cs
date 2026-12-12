@@ -28,7 +28,7 @@ public class VetClinicTools
     private string UserId => _httpContextAccessor.HttpContext!.User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
     [McpServerTool(Name = "hizmetler", ReadOnly = true)]
-    [Description("Klinikte verilen hizmetleri (muayene, aşı, tıraş vb.) id, süre ve ücretleriyle listeler. Diğer araçlarda kullanılacak hizmetId buradan bulunur.")]
+    [Description("Klinikte verilen hizmetleri (muayene, aşı, bakım vb.) id, süre ve ücretleriyle listeler. Diğer araçlarda kullanılacak hizmetId buradan bulunur.")]
     public async Task<string> Hizmetler()
     {
         var services = await _appointmentService.GetServicesAsync();
@@ -73,9 +73,9 @@ public class VetClinicTools
     }
 
     [McpServerTool(Name = "asi_takvimi", ReadOnly = true)]
-    [Description("Kullanıcının verilen isimdeki evcil hayvanının yapılmış (geçmiş) ve yaklaşan aşılarını listeler.")]
+    [Description("Kullanıcının verilen isimdeki evcil hayvanının gecikmiş, yaklaşan ve yapılmış (geçmiş) aşılarını listeler.")]
     public async Task<string> AsiTakvimi(
-        [Description("Evcil hayvanın adı (ör. Pamuk)")] string hayvanAdi)
+        [Description("Evcil hayvanın adı (ör. Zeytin)")] string hayvanAdi)
     {
         var (pet, error) = await FindPetAsync(hayvanAdi);
         if (pet == null)
@@ -86,9 +86,20 @@ public class VetClinicTools
             return $"{pet.Name} için kayıtlı aşı yok.";
 
         var upcoming = records.Where(r => r.IsUpcoming).OrderBy(r => r.NextDueDate).ToList();
+        var overdue = records.Where(r => r.IsOverdue).OrderBy(r => r.NextDueDate).ToList();
+        var today = DateOnly.FromDateTime(DateTime.Today);
 
         var sb = new StringBuilder();
         sb.AppendLine($"{pet.Name} ({pet.Species}) aşı takvimi");
+
+        // web arayüzündeki "gecikmiş" rozetiyle aynı bilgi, en önemlisi olduğu için en üstte
+        if (overdue.Count > 0)
+        {
+            sb.AppendLine();
+            sb.AppendLine("Gecikmiş aşılar:");
+            foreach (var r in overdue)
+                sb.AppendLine($"- {r.VaccineName}: {r.NextDueDate:dd.MM.yyyy} ({today.DayNumber - r.NextDueDate!.Value.DayNumber} gün gecikti)");
+        }
 
         sb.AppendLine();
         sb.AppendLine("Yaklaşan aşılar:");
@@ -111,7 +122,7 @@ public class VetClinicTools
     [McpServerTool(Name = "randevu_olustur", Destructive = false)]
     [Description("Kullanıcının evcil hayvanı için \"Bekliyor\" durumunda yeni randevu oluşturur. Hekim müsait değilse veya saat çakışıyorsa randevu oluşmaz ve nedeni döner. Veritabanına kayıt yapar.")]
     public async Task<string> RandevuOlustur(
-        [Description("Evcil hayvanın adı (ör. Pamuk)")] string hayvanAdi,
+        [Description("Evcil hayvanın adı (ör. Zeytin)")] string hayvanAdi,
         [Description("Hizmetin id'si (hizmetler aracıyla bulunabilir)")] int hizmetId,
         [Description("Hekimin id'si (uygun_saatler aracıyla bulunabilir)")] int hekimId,
         [Description("Randevu tarihi ve saati, yyyy-MM-dd HH:mm formatında (ör. 2026-12-15 10:30)")] string tarihSaat)

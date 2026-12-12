@@ -72,6 +72,7 @@ public class VaccinationService : IVaccinationService
                 AdministeredDate = v.AdministeredDate,
                 NextDueDate = v.NextDueDate,
                 IsUpcoming = upcoming,
+                IsOverdue = v.NextDueDate.HasValue && v.NextDueDate.Value < today,
                 DaysUntilDue = upcoming ? v.NextDueDate!.Value.DayNumber - today.DayNumber : null
             };
         }).ToList();
