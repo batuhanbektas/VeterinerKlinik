@@ -1,0 +1,47 @@
+@model Appointment
+@{
+    ViewData["Title"] = "Randevu Sil";
+    Layout = "_AdminLayout";
+    var end = Model.StartTime.AddMinutes(Model.DurationMinutes);
+}
+
+<h1 class="h3 mb-3">Randevu Sil</h1>
+
+<div class="alert alert-danger">
+    Bu randevuyu silmek istediğine emin misin? Bu işlem geri alınamaz.
+    @if (Model.Status == AppointmentStatus.Bekliyor || Model.Status == AppointmentStatus.Onaylandi)
+    {
+        <div class="mt-2"><strong>Randevu hâlâ aktif.</strong> Sadece müşteri vazgeçtiyse iptal etmek daha doğru olabilir, iptal edilen randevu kayıtlarda kalır.</div>
+    }
+    @if (Model.ExaminationNote != null)
+    {
+        <div class="mt-2"><strong>Bu randevunun muayene notu da silinecek.</strong></div>
+    }
+</div>
+
+<div class="card col-lg-8 mb-3">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Evcil Hayvan</dt>
+            <dd class="col-sm-8">@Model.Pet?.Name <span class="text-muted">(@Model.Pet?.Owner?.FirstName @Model.Pet?.Owner?.LastName)</span></dd>
+
+            <dt class="col-sm-4">Hizmet</dt>
+            <dd class="col-sm-8">@Model.Service?.Name</dd>
+
+            <dt class="col-sm-4">Hekim</dt>
+            <dd class="col-sm-8">Dr. @Model.Veterinarian?.User?.FirstName @Model.Veterinarian?.User?.LastName</dd>
+
+            <dt class="col-sm-4">Tarih / Saat</dt>
+            <dd class="col-sm-8">@Model.StartTime.ToString("d MMMM yyyy") @Model.StartTime.ToString("HH:mm") - @end.ToString("HH:mm")</dd>
+
+            <dt class="col-sm-4">Durum</dt>
+            <dd class="col-sm-8"><partial name="_AppointmentStatus" model="Model.Status" /></dd>
+        </dl>
+    </div>
+</div>
+
+<form asp-action="Delete" method="post" class="d-flex gap-2">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Evet, sil</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">Vazgeç</a>
+</form>

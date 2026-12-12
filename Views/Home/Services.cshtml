@@ -1,0 +1,67 @@
+@model List<Service>
+@{
+    ViewData["Title"] = "Hizmetlerimiz";
+    bool isMember = User.IsInRole(Roles.Uye);
+    bool isGuest = User.Identity?.IsAuthenticated != true;
+}
+
+<h1 class="h3 mb-2">Hizmetlerimiz</h1>
+<p class="text-muted">Süreler yaklaşık değerlerdir. Ücret, randevu aldığınız andaki fiyat olarak sabitlenir.</p>
+
+@if (isGuest)
+{
+    <div class="alert alert-info py-2">
+        Randevu almak için <a asp-controller="Account" asp-action="Login" class="alert-link">giriş yapın</a>
+        veya <a asp-controller="Account" asp-action="Register" class="alert-link">kayıt olun</a>.
+    </div>
+}
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">Henüz hizmet eklenmemiş.</p>
+}
+else
+{
+    <table class="table table-hover align-middle bg-white">
+        <thead class="table-light">
+            <tr>
+                <th>Hizmet</th>
+                <th>Süre</th>
+                <th>Ücret</th>
+                <th>Bu hizmeti veren hekimler</th>
+                @if (isMember)
+                {
+                    <th></th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var s in Model)
+            {
+                <tr>
+                    <td class="fw-semibold">@s.Name</td>
+                    <td>@s.DurationMinutes dk</td>
+                    <td>@s.Price.ToString("C0")</td>
+                    <td>
+                        @if (s.Veterinarians.Count == 0)
+                        {
+                            <span class="text-muted">-</span>
+                        }
+                        else
+                        {
+                            @(string.Join(", ", s.Veterinarians.Select(v => $"Dr. {v.User?.FirstName} {v.User?.LastName}")))
+                        }
+                    </td>
+                    @if (isMember)
+                    {
+                        <td class="text-end">
+                            @* hizmet seçili olarak randevu formuna gidiyor *@
+                            <a asp-controller="Appointments" asp-action="Create" asp-route-serviceId="@s.Id"
+                               class="btn btn-sm btn-primary">Randevu Al</a>
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+}

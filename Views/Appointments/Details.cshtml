@@ -86,4 +86,8 @@ else if (Model.Status == AppointmentStatus.Reddedildi && !isAdmin)
             <button type="submit" class="btn btn-outline-danger">Randevuyu İptal Et</button>
         </form>
     }
+    @if (isAdmin)
+    {
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger ms-auto">Sil</a>
+    }
 </div>

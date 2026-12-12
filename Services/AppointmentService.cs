@@ -155,6 +155,14 @@ public class AppointmentService : IAppointmentService
         return null;
     }
 
+    // sadece admin kullanıyor (controller'da yetki kontrolü var).
+    // muayene notu randevuya bağlı olduğu için onunla birlikte siliniyor (cascade)
+    public async Task DeleteAsync(Appointment appointment)
+    {
+        _context.Appointments.Remove(appointment);
+        await _context.SaveChangesAsync();
+    }
+
     public async Task<List<Appointment>> GetVetAppointmentsAsync(string userId)
     {
         return await _context.Appointments

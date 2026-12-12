@@ -49,14 +49,14 @@ dotnet run
 | Rol | E-posta | Şifre |
 |---|---|---|
 | Admin | `G231210379@sakarya.edu.tr` | `sau` |
-| Veteriner | `ayse.yilmaz@example.com` | `sau123` |
-| Veteriner | `mehmet.kaya@example.com` | `sau123` |
-| Üye | `ali.demir@example.com` (Pamuk, Karabaş) | `sau123` |
-| Üye | `zeynep.kara@example.com` (Boncuk) | `sau123` |
+| Veteriner | `elif.aydin@example.com` | `sau123` |
+| Veteriner | `burak.sahin@example.com` | `sau123` |
+| Üye | `emre.celik@example.com` (Zeytin, Duman) | `sau123` |
+| Üye | `selin.arslan@example.com` (Fıstık) | `sau123` |
 
-Kayıt sayfasından kayıt olan herkes otomatik olarak **Üye** rolü alır.
+Kayıt sayfasından kayıt olan herkes otomatik olarak **Üye** rolü alır. Ana sayfa ve **Hizmetlerimiz** sayfası (`/Home/Services`) giriş yapmadan da görülebilir; hizmet yönetimi (`/Services`) ise sadece Admin'e açıktır.
 
-Üyeler sadece kendi hayvanlarını ve aşı kayıtlarını görebilir. Örneğin Ali olarak giriş yapıp adres çubuğundaki id'yi Boncuk'un id'siyle değiştirirsen 404 döner. Hayvan fotoğrafları `wwwroot/uploads/pets` klasörüne kaydedilir ve git'e eklenmez.
+Üyeler sadece kendi hayvanlarını ve aşı kayıtlarını görebilir. Örneğin Emre olarak giriş yapıp adres çubuğundaki id'yi Fıstık'ın id'siyle değiştirirsen 404 döner. Hayvan fotoğrafları `wwwroot/uploads/pets` klasörüne kaydedilir ve git'e eklenmez.
 
 ## Randevu Kuralları
 
@@ -68,7 +68,7 @@ Randevu alırken `Services/AppointmentService.cs` şunları kontrol eder, uymuyo
 - `[başlangıç, başlangıç + süre)` aralığı hekimin Bekliyor/Onaylandı durumundaki başka bir randevusuyla çakışmamalı. Aynı hayvanın da o saatte başka randevusu olmamalı.
 - Randevu "Bekliyor" olarak oluşur, süre ve ücret o anki hizmet bilgisinden kopyalanır.
 
-Üye, bekleyen veya onaylanmış ve saati gelmemiş randevusunu iptal edebilir.
+Üye, bekleyen veya onaylanmış ve saati gelmemiş randevusunu iptal edebilir. Admin gerekirse randevuyu tamamen silebilir (muayene notu da silinir).
 
 ## Onay / Red ve Muayene Notu
 
@@ -77,6 +77,34 @@ Randevu alırken `Services/AppointmentService.cs` şunları kontrol eder, uymuyo
 - Onaylanmış randevuya randevu günü geldiğinde veteriner muayene notu girer; not kaydedilince randevu **Tamamlandı** olur. Not sonradan düzenlenebilir.
 - Bir veteriner URL'deki id'yi değiştirerek başka hekimin randevusunu açamaz (404).
 - Üye, randevusunun durumunu ve muayene notunu kendi randevu detayında görür.
+
+## REST API
+
+API uçları `Controllers/Api/` altında. Hepsi entity yerine DTO döndürür ve MVC ile aynı servisleri kullanır. Kimlik doğrulama tarayıcıdaki giriş çerezi ile yapılır: giriş yapılmamışsa `401`, rol yetmiyorsa `403` döner (login sayfasına yönlendirmez).
+
+| Metot | Uç | Açıklama | Kodlar |
+|---|---|---|---|
+| GET | `/api/veterinarians?specialtyId=` | Tüm hekimler, uzmanlığa göre filtre opsiyonel | 200 |
+| GET | `/api/veterinarians/available?serviceId=&date=` | O gün o hizmet için uygun hekimler ve boş saatler | 200, 400 |
+| GET | `/api/pets/{id}/vaccinations` | Yapılan ve yaklaşan aşılar (sadece hayvanın sahibi veya Admin) | 200, 404 |
+| GET | `/api/reports/services?from=&to=` | Hizmet türüne göre randevu sayısı ve ciro (Admin) | 200, 400, 403 |
+| GET | `/api/appointments` | Kullanıcının randevuları (Admin hepsini görür) | 200 |
+| GET | `/api/appointments/{id}` | Tek randevu, başkasınınsa 404 | 200, 404 |
+| POST | `/api/appointments` | Yeni "Bekliyor" randevu. Başarılıysa `201 Created` + `Location` başlığı (`CreatedAtAction`), kurala uymuyorsa `400` ve nedeni | 201, 400 |
+
+Randevu formu (hekim/saat listesi) ve admin rapor sayfası bu API'yi `fetch` ile kullanır.
+
+POST ucunu denemek için Emre olarak giriş yapıp tarayıcı konsolunda (F12) şunu çalıştırabilirsin (id'leri ve tarihi kendine göre değiştir):
+
+```js
+fetch("/api/appointments", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ petId: 1, serviceId: 1, veterinarianId: 1, startTime: "2026-12-15T10:00:00" })
+}).then(async r => console.log(r.status, r.headers.get("Location"), await r.json()));
+```
+
+Hekim o saatte doluysa veya çalışmıyorsa `400` ile `{ "error": "..." }` döner. Eksik alan varsa `[ApiController]` otomatik olarak `400` (validation hataları) döndürür.
 
 ## MCP Sunucusu
 
@@ -88,22 +116,22 @@ Uygulama `/mcp` adresinde bir MCP sunucusu çalıştırır (`ModelContextProtoco
 |---|---|
 | `hizmetler()` | Hizmetleri id, süre ve ücretle listeler |
 | `uygun_saatler(hizmetId, tarih)` | O gün o hizmet için müsait hekimler ve boş saatler (`tarih`: `yyyy-MM-dd`) |
-| `asi_takvimi(hayvanAdi)` | Kullanıcının o isimdeki hayvanının yapılan ve yaklaşan aşıları |
+| `asi_takvimi(hayvanAdi)` | Kullanıcının o isimdeki hayvanının gecikmiş, yaklaşan ve yapılan aşıları |
 | `randevu_olustur(hayvanAdi, hizmetId, hekimId, tarihSaat)` | "Bekliyor" randevu oluşturur, uygun değilse nedenini döner (`tarihSaat`: `yyyy-MM-dd HH:mm`) |
 | `randevularim()` | Bekleyen ve onaylanmış yaklaşan randevular |
 
 ### MCP Inspector ile test
 
 1. Uygulamayı çalıştır: `dotnet run --launch-profile http` (adres `http://localhost:5011`).
-2. Örneğin `ali.demir@example.com` ile giriş yap, **Profilim → Token Oluştur** ile token al.
+2. Örneğin `emre.celik@example.com` ile giriş yap, **Profilim → Token Oluştur** ile token al.
 3. Başka bir terminalde: `npx @modelcontextprotocol/inspector`
 4. Açılan sayfada **Transport Type:** Streamable HTTP, **URL:** `http://localhost:5011/mcp`. Authentication kısmında header adı `Authorization`, değeri `Bearer <token>`. **Connect** de.
-5. **Tools → List Tools** ile araçları gör, örneğin `asi_takvimi` için `hayvanAdi = Pamuk` ile çalıştır.
-6. Token olmadan bağlanmayı dene, `401` almalısın. Zeynep'in hayvanı `Boncuk`'u Ali'nin token'ıyla sorgularsan "bulunamadı" döner.
+5. **Tools → List Tools** ile araçları gör, örneğin `asi_takvimi` için `hayvanAdi = Zeytin` ile çalıştır.
+6. Token olmadan bağlanmayı dene, `401` almalısın. Selin'in hayvanı `Fıstık`'ı Emre'nin token'ıyla sorgularsan "bulunamadı" döner.
 
 ### MCP Inspector ekran görüntüleri
 
-`ali.demir@example.com` kullanıcısının token'ı ile MCP Inspector'dan yapılan çağrılar:
+`emre.celik@example.com` kullanıcısının token'ı ile MCP Inspector'dan yapılan çağrılar:
 
 **Bağlantı ve araç listesi:** Token ile bağlanınca 5 araç listeleniyor.
 
@@ -113,19 +141,19 @@ Uygulama `/mcp` adresinde bir MCP sunucusu çalıştırır (`ModelContextProtoco
 
 ![hizmetler](docs/screenshots/mcp-hizmetler.png)
 
-**asi_takvimi("Pamuk"):** yaklaşan aşılar kalan gün sayısıyla, yapılan aşılar sonraki doz tarihiyle geliyor.
+**asi_takvimi("Zeytin"):** gecikmiş aşılar kaç gün geciktiğiyle, yaklaşan aşılar kalan gün sayısıyla, yapılan aşılar sonraki doz tarihiyle geliyor.
 
 ![asi_takvimi](docs/screenshots/mcp-asi-takvimi.png)
 
-**asi_takvimi("boncuk"):** Boncuk başka bir üyenin (Zeynep) hayvanı olduğu için bulunamıyor, kullanıcı sadece kendi hayvanlarını görüyor.
+**asi_takvimi("fistik"):** Fıstık başka bir üyenin (Selin) hayvanı olduğu için bulunamıyor, araç sadece kullanıcının kendi hayvanlarını öneriyor.
 
 ![sahiplik kontrolü](docs/screenshots/mcp-sahiplik-kontrolu.png)
 
-**uygun_saatler(1, "2026-12-14"):** Genel Muayene için o gün müsait hekimler ve boş saatler.
+**uygun_saatler(1, "2026-12-14"):** Check-up Muayenesi için o gün müsait hekimler ve boş saatler.
 
 ![uygun_saatler](docs/screenshots/mcp-uygun-saatler.png)
 
-**randevu_olustur("Pamuk", 1, 2, "2026-12-14 10:00"):** veri yazan araç, randevu "Bekliyor" olarak oluşuyor.
+**randevu_olustur("Zeytin", 1, 1, "2026-12-14 10:00"):** veri yazan araç, randevu "Bekliyor" olarak oluşuyor.
 
 ![randevu_olustur](docs/screenshots/mcp-randevu-olustur.png)
 
@@ -163,7 +191,7 @@ Claude Desktop uzak sunucuya `mcp-remote` köprüsüyle bağlanır (Node.js gere
 }
 ```
 
-Claude Desktop'ı yeniden başlat, uygulama çalışırken örneğin şunu yaz: *"Pamuk'un aşı takvimi ne durumda?"* veya *"Yarın Pamuk için genel muayeneye uygun saat var mı, varsa ilk saate randevu al."* `randevu_olustur` veri yazan bir araç olduğu için Claude çalıştırmadan önce onay ister.
+Claude Desktop'ı yeniden başlat, uygulama çalışırken örneğin şunu yaz: *"Zeytin'in aşı takvimi ne durumda?"* veya *"Yarın Zeytin için check-up muayenesine uygun saat var mı, varsa ilk saate randevu al."* `randevu_olustur` veri yazan bir araç olduğu için Claude çalıştırmadan önce onay ister.
 
 ## Proje Yapısı
 

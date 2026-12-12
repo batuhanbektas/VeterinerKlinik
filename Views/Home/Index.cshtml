@@ -1,8 +1,68 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model List<Service>
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    var clinic = ViewBag.Clinic as Clinic;
+    int vetCount = ViewBag.VetCount;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="p-4 p-md-5 mb-4 bg-light rounded-3 border">
+    <h1 class="display-6 fw-bold">@(clinic?.Name ?? "VetClinic")</h1>
+    <p class="lead mb-3">
+        Evcil dostunuz için online randevu alın, aşı takvimini takip edin.
+        @vetCount uzman veteriner hekimimizle hizmetinizdeyiz.
+    </p>
+
+    @if (clinic != null)
+    {
+        <p class="text-muted mb-4">
+            📍 @clinic.Address<br />
+            🕘 Çalışma saatleri: @clinic.OpeningTime.ToString("HH:mm") - @clinic.ClosingTime.ToString("HH:mm")
+        </p>
+    }
+
+    @* giriş durumuna ve role göre farklı butonlar *@
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg me-2">Kayıt Ol</a>
+        <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary btn-lg">Giriş Yap</a>
+    }
+    else if (User.IsInRole(Roles.Uye))
+    {
+        <a asp-controller="Appointments" asp-action="Create" class="btn btn-primary btn-lg me-2">Randevu Al</a>
+        <a asp-controller="Pets" asp-action="Index" class="btn btn-outline-primary btn-lg">Hayvanlarım</a>
+    }
+    else if (User.IsInRole(Roles.Veteriner))
+    {
+        <a asp-controller="VetAppointments" asp-action="Index" class="btn btn-primary btn-lg">Randevularım</a>
+    }
+    else if (User.IsInRole(Roles.Admin))
+    {
+        <a asp-controller="Admin" asp-action="Index" class="btn btn-primary btn-lg">Yönetim Paneli</a>
+    }
 </div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 mb-0">Hizmetlerimiz</h2>
+    <a asp-action="Services" class="btn btn-sm btn-outline-secondary">Tümünü gör</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">Henüz hizmet eklenmemiş.</p>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var s in Model)
+        {
+            <div class="col-sm-6 col-lg-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h3 class="h6 card-title">@s.Name</h3>
+                        <p class="card-text text-muted mb-0">@s.DurationMinutes dk · @s.Price.ToString("C0")</p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

@@ -123,6 +123,33 @@ public class AppointmentsController : Controller
         return RedirectToAction(nameof(Details), new { id });
     }
 
+    // randevu silme sadece admin'e açık. sınıfta Admin,Uye yetkisi var,
+    // buradaki attribute ile ikisi birden sağlanmalı yani sadece admin girebiliyor
+    [Authorize(Roles = Roles.Admin)]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var appointment = await _appointmentService.GetAsync(id, CurrentUserId, IsAdmin);
+        if (appointment == null)
+            return NotFound();
+
+        return View(appointment);
+    }
+
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = Roles.Admin)]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        var appointment = await _appointmentService.GetAsync(id, CurrentUserId, IsAdmin);
+        if (appointment == null)
+            return NotFound();
+
+        await _appointmentService.DeleteAsync(appointment);
+
+        TempData["Success"] = "Randevu silindi.";
+        return RedirectToAction(nameof(Index));
+    }
+
     private async Task LoadListsAsync(AppointmentCreateViewModel model)
     {
         var pets = await _petService.GetPetsAsync(CurrentUserId, IsAdmin);
