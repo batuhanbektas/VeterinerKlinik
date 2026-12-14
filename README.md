@@ -25,6 +25,101 @@ Sakarya Üniversitesi Web Programlama dersi proje ödevi. Veteriner kliniği iç
 - ModelContextProtocol.AspNetCore (MCP sunucusu)
 - Bootstrap 5, jQuery, jQuery Validation Unobtrusive
 
+## Veritabanı Modeli (ER Diyagramı)
+
+Veritabanı EF Core Code First ile oluşturuldu. Tablolar ve aralarındaki ilişkiler:
+
+```mermaid
+erDiagram
+    ApplicationUser ||--o{ Pet : "sahibi"
+    ApplicationUser ||--o| Veterinarian : "hekim hesabı"
+    Pet ||--o{ VaccinationRecord : "aşı kayıtları"
+    Pet ||--o{ Appointment : "randevular"
+    Service ||--o{ Appointment : "hizmet"
+    Veterinarian ||--o{ Appointment : "hekim"
+    Appointment ||--o| ExaminationNote : "muayene notu"
+    Veterinarian ||--o{ VetAvailability : "müsaitlik"
+    Veterinarian }o--o{ Specialty : "uzmanlıklar"
+    Veterinarian }o--o{ Service : "verebildiği hizmetler"
+
+    ApplicationUser {
+        string Id PK
+        string Email
+        string FirstName
+        string LastName
+    }
+    Pet {
+        int Id PK
+        string OwnerId FK
+        string Name
+        string Species
+        string Breed
+        date BirthDate
+        decimal WeightKg
+        string PhotoPath
+    }
+    VaccinationRecord {
+        int Id PK
+        int PetId FK
+        string VaccineName
+        date AdministeredDate
+        date NextDueDate
+    }
+    Veterinarian {
+        int Id PK
+        string UserId FK
+    }
+    Specialty {
+        int Id PK
+        string Name
+    }
+    Service {
+        int Id PK
+        string Name
+        int DurationMinutes
+        decimal Price
+    }
+    VetAvailability {
+        int Id PK
+        int VeterinarianId FK
+        int DayOfWeek
+        time StartTime
+        time EndTime
+    }
+    Appointment {
+        int Id PK
+        int PetId FK
+        int ServiceId FK
+        int VeterinarianId FK
+        datetime StartTime
+        int DurationMinutes
+        decimal Price
+        int Status
+    }
+    ExaminationNote {
+        int Id PK
+        int AppointmentId FK
+        string Note
+    }
+    Clinic {
+        int Id PK
+        string Name
+        string Address
+        time OpeningTime
+        time ClosingTime
+    }
+```
+
+- **ApplicationUser – Pet (1-N):** Bir üyenin birden fazla evcil hayvanı olabilir. Aynı üyede aynı isimde iki hayvan olamaz (`OwnerId + Name` unique).
+- **ApplicationUser – Veterinarian (1-1):** Her hekim bir kullanıcı hesabına bağlıdır, giriş bu hesapla yapılır.
+- **Pet – VaccinationRecord (1-N):** Bir hayvanın birden fazla aşı kaydı olur.
+- **Appointment:** Pet, Service ve Veterinarian'a bağlıdır. `DurationMinutes` ve `Price` randevu anındaki değerlerle kopyalanır, hizmetin fiyatı sonradan değişse de eski randevu etkilenmez. `Status`: Bekliyor / Onaylandı / Reddedildi / Tamamlandı / İptal.
+- **Appointment – ExaminationNote (1-1):** Tamamlanan randevuya en fazla bir muayene notu girilir (`AppointmentId` unique).
+- **Veterinarian – VetAvailability (1-N):** Hekimin haftanın günlerine göre çalışma aralıkları.
+- **Veterinarian – Specialty** ve **Veterinarian – Service (N-N):** EF Core bunlar için `SpecialtyVeterinarian` ve `ServiceVeterinarian` ara tablolarını otomatik oluşturur.
+- **Clinic:** Tek klinik olduğu için diğer tablolara bağlı değil, çalışma saatleri randevu kontrolünde kullanılır.
+- Randevu ilişkilerinde silme `Restrict`: randevusu olan hayvan, hekim veya hizmet silinemez.
+
 ## Kurulum
 
 Gereksinimler: .NET 10 SDK, SQL Server LocalDB (Visual Studio ile birlikte gelir).
