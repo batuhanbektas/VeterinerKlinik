@@ -37,6 +37,10 @@
                 <td><partial name="_AppointmentStatus" model="a.Status" /></td>
                 <td class="text-end">
                     <a asp-action="Details" asp-route-id="@a.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                    @if ((a.Status == AppointmentStatus.Bekliyor || a.Status == AppointmentStatus.Onaylandi) && a.StartTime > DateTime.Now)
+                    {
+                        <a asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                    }
                     @if (isAdmin)
                     {
                         <a asp-action="Delete" asp-route-id="@a.Id" class="btn btn-sm btn-outline-danger">Sil</a>

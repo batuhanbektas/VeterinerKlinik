@@ -142,6 +142,75 @@ public class AppointmentService : IAppointmentService
         return null;
     }
 
+    public async Task<List<Veterinarian>> GetVeterinariansAsync()
+    {
+        return await _context.Veterinarians
+            .Include(v => v.User)
+            .OrderBy(v => v.User!.FirstName)
+            .ToListAsync();
+    }
+
+    // randevu düzenleme. oluşturmadaki kontrollerin aynısı (CheckAsync) burada da çalışıyor,
+    // CheckAsync randevunun kendi id'sini çakışmadan hariç tuttuğu için kendisiyle çakışmaz
+    public async Task<string?> UpdateAsync(Appointment appointment, int petId, int serviceId, int veterinarianId, DateTime startTime)
+    {
+        if (appointment.Status != AppointmentStatus.Bekliyor && appointment.Status != AppointmentStatus.Onaylandi)
+            return "Sadece bekleyen veya onaylanmış randevular düzenlenebilir.";
+
+        if (appointment.StartTime <= DateTime.Now)
+            return "Saati geçmiş bir randevu düzenlenemez.";
+
+        // hayvan randevunun sahibine ait olmalı, admin de randevuyu başka birinin hayvanına taşıyamaz
+        var pet = await _context.Pets
+            .FirstOrDefaultAsync(p => p.Id == petId && p.OwnerId == appointment.Pet!.OwnerId);
+        if (pet == null)
+            return "Evcil hayvan bulunamadı.";
+
+        var service = await _context.Services.FindAsync(serviceId);
+        if (service == null)
+            return "Hizmet bulunamadı.";
+
+        var vet = await _context.Veterinarians
+            .Include(v => v.User)
+            .Include(v => v.Services)
+            .Include(v => v.Availabilities)
+            .FirstOrDefaultAsync(v => v.Id == veterinarianId);
+        if (vet == null)
+            return "Hekim bulunamadı.";
+
+        // hizmet aynı kaldıysa randevu alınırken kaydedilen süre ve ücret korunur,
+        // hizmet değiştiyse yeni hizmetin güncel süre ve ücreti alınır
+        int duration = appointment.DurationMinutes;
+        decimal price = appointment.Price;
+        if (service.Id != appointment.ServiceId)
+        {
+            duration = service.DurationMinutes;
+            price = service.Price;
+        }
+
+        // kontrol geçmeden asıl kayda dokunmamak için geçici bir nesneyle kontrol ediyoruz
+        var check = new Appointment { Id = appointment.Id, StartTime = startTime, DurationMinutes = duration };
+        var error = await CheckAsync(check, pet, service, vet);
+        if (error != null)
+            return error;
+
+        appointment.PetId = pet.Id;
+        appointment.Pet = pet;
+        appointment.ServiceId = service.Id;
+        appointment.Service = service;
+        appointment.VeterinarianId = vet.Id;
+        appointment.Veterinarian = vet;
+        appointment.StartTime = startTime;
+        appointment.DurationMinutes = duration;
+        appointment.Price = price;
+
+        // değişen randevu tekrar hekim onayına düşer
+        appointment.Status = AppointmentStatus.Bekliyor;
+
+        await _context.SaveChangesAsync();
+        return null;
+    }
+
     public async Task<string?> CancelAsync(Appointment appointment)
     {
         if (appointment.Status != AppointmentStatus.Bekliyor && appointment.Status != AppointmentStatus.Onaylandi)

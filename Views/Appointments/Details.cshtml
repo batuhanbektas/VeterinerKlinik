@@ -81,6 +81,7 @@ else if (Model.Status == AppointmentStatus.Reddedildi && !isAdmin)
     }
     @if (canCancel)
     {
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
         <form asp-action="Cancel" asp-route-id="@Model.Id" method="post"
               onsubmit="return confirm('Randevuyu iptal etmek istediğine emin misin?');">
             <button type="submit" class="btn btn-outline-danger">Randevuyu İptal Et</button>

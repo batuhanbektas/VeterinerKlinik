@@ -1,0 +1,69 @@
+@model AppointmentEditViewModel
+@{
+    bool isAdmin = User.IsInRole(Roles.Admin);
+    ViewData["Title"] = "Randevu Düzenle";
+    Layout = isAdmin ? "_AdminLayout" : "_MemberLayout";
+}
+
+<h1 class="h3 mb-3">Randevu Düzenle</h1>
+
+<div class="alert alert-info py-2">
+    Kaydettiğinde randevu tekrar "Bekliyor" durumuna geçer ve hekim onayı gerekir.
+    Hizmeti değiştirirsen yeni hizmetin süresi ve ücreti geçerli olur.
+</div>
+
+<div class="card col-lg-8">
+    <div class="card-body">
+        <form asp-action="Edit" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="mb-3">
+                <label asp-for="PetId" class="form-label"></label>
+                <select asp-for="PetId" asp-items="ViewBag.Pets" class="form-select">
+                    <option value="">-- Hayvan seç --</option>
+                </select>
+                <span asp-validation-for="PetId" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ServiceId" class="form-label"></label>
+                <select asp-for="ServiceId" asp-items="ViewBag.Services" class="form-select">
+                    <option value="">-- Hizmet seç --</option>
+                </select>
+                <span asp-validation-for="ServiceId" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="VeterinarianId" class="form-label"></label>
+                <select asp-for="VeterinarianId" asp-items="ViewBag.Vets" class="form-select">
+                    <option value="">-- Hekim seç --</option>
+                </select>
+                <span asp-validation-for="VeterinarianId" class="text-danger small"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Date" class="form-label"></label>
+                    <input asp-for="Date" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control"
+                           min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="Date" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Time" class="form-label"></label>
+                    <input asp-for="Time" type="time" asp-format="{0:HH:mm}" step="900" class="form-control" />
+                    <span asp-validation-for="Time" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Kaydet</button>
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
