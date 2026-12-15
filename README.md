@@ -189,17 +189,67 @@ API uçları `Controllers/Api/` altında. Hepsi entity yerine DTO döndürür ve
 
 Randevu formu (hekim/saat listesi) ve admin rapor sayfası bu API'yi `fetch` ile kullanır.
 
-POST ucunu denemek için Emre olarak giriş yapıp tarayıcı konsolunda (F12) şunu çalıştırabilirsin (id'leri ve tarihi kendine göre değiştir):
+### Örnek istek ve cevaplar
 
-```js
-fetch("/api/appointments", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ petId: 1, serviceId: 1, veterinarianId: 1, startTime: "2026-12-15T10:00:00" })
-}).then(async r => console.log(r.status, r.headers.get("Location"), await r.json()));
+Aşağıdaki çıktılar uygulama çalışırken Emre (`emre.celik@example.com`) olarak giriş yapılıp tarayıcı konsolundan (F12) alındı. Zeytin'in id'si 1, Check-up Muayenesi'nin id'si 1.
+
+**1) Uygun hekim ve saatler**
+
+```http
+GET /api/veterinarians/available?serviceId=1&date=2026-12-16
 ```
 
-Hekim o saatte doluysa veya çalışmıyorsa `400` ile `{ "error": "..." }` döner. Eksik alan varsa `[ApiController]` otomatik olarak `400` (validation hataları) döndürür.
+`200 OK`. 16 Aralık çarşamba olduğu için sadece Dr. Elif Aydın çıkıyor (Burak salı, perşembe ve cumartesi çalışıyor). Saatler 15 dakika aralıkla, hizmet süresi (30 dk) hekimin mesai bitişini geçmeyecek şekilde listeleniyor:
+
+```json
+[
+  {
+    "veterinarianId": 1,
+    "name": "Dr. Elif Aydın",
+    "times": ["09:30","09:45","10:00","10:15","10:30","10:45","11:00","11:15",
+              "11:30","11:45","12:00","12:15","12:30","12:45","13:00","13:15",
+              "13:30","13:45","14:00","14:15","14:30","14:45","15:00","15:15",
+              "15:30","15:45","16:00","16:15","16:30","16:45","17:00"]
+  }
+]
+```
+
+**2) Randevu oluşturma**
+
+```http
+POST /api/appointments
+Content-Type: application/json
+
+{ "petId": 1, "serviceId": 1, "veterinarianId": 1, "startTime": "2026-12-16T09:30" }
+```
+
+`201 Created`, `Location: http://localhost:5011/api/appointments/5`. Randevu "Bekliyor" olarak oluşuyor, süre ve ücret o anki hizmet bilgisinden kopyalanıyor:
+
+```json
+{
+  "id": 5,
+  "petName": "Zeytin",
+  "serviceName": "Check-up Muayenesi",
+  "veterinarianName": "Dr. Elif Aydın",
+  "startTime": "2026-12-16T09:30:00",
+  "endTime": "2026-12-16T10:00:00",
+  "durationMinutes": 30,
+  "price": 650.00,
+  "status": "Bekliyor"
+}
+```
+
+**3) Aynı isteği tekrar gönderince (çakışma)**
+
+`400 Bad Request`. Çakışma kontrolü hizmet süresini hesaba katıp nedenini açıklıyor:
+
+```json
+{
+  "error": "Dr. Elif Aydın 09:30 - 10:00 saatleri arasında başka bir randevuda. Check-up Muayenesi 30 dk sürdüğü için bu saat çakışıyor, başka bir saat seç."
+}
+```
+
+Eksik alan varsa `[ApiController]` otomatik olarak `400` (validation hataları) döndürür. Giriş yapılmadan istek atılırsa `401` döner.
 
 ## MCP Sunucusu
 
