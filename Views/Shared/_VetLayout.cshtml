@@ -4,16 +4,19 @@
 }
 
 <div class="row">
-    <div class="col-md-3 col-lg-2 mb-3">
-        <div class="list-group">
-            <a asp-controller="Availabilities" asp-action="Index"
-               class="list-group-item list-group-item-action @(controller == "Availabilities" ? "active" : "")">Çalışma Saatlerim</a>
-            <a asp-controller="VetAppointments" asp-action="Index"
-               class="list-group-item list-group-item-action @(controller == "VetAppointments" ? "active" : "")">Randevularım</a>
+    <div class="col-md-3 col-xl-2 mb-3">
+        <div class="card p-2 vc-sidebar">
+            <div class="vc-sidebar-title pt-2">Veteriner Paneli</div>
+            <div class="list-group">
+                <a asp-controller="Availabilities" asp-action="Index"
+                   class="list-group-item list-group-item-action @(controller == "Availabilities" ? "active" : "")"><i class="bi bi-clock"></i> Çalışma Saatlerim</a>
+                <a asp-controller="VetAppointments" asp-action="Index"
+                   class="list-group-item list-group-item-action @(controller == "VetAppointments" ? "active" : "")"><i class="bi bi-calendar-check"></i> Randevularım</a>
+            </div>
         </div>
     </div>
 
-    <div class="col-md-9 col-lg-10">
+    <div class="col-md-9 col-xl-10">
         <partial name="_Alerts" />
         @RenderBody()
     </div>

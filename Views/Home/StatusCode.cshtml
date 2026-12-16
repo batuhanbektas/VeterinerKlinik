@@ -1,0 +1,30 @@
+@{
+    int code = ViewBag.Code;
+    ViewData["Title"] = code == 404 ? "Sayfa Bulunamadı" : "Hata";
+
+    // durum koduna göre başlık ve açıklama
+    string title = code switch
+    {
+        404 => "Aradığın kayıt bulunamadı",
+        403 => "Bu işlem için yetkin yok",
+        _ => "Bir şeyler ters gitti"
+    };
+    string message = code switch
+    {
+        404 => "Sayfa kaldırılmış olabilir ya da bu kayda erişim iznin olmayabilir.",
+        403 => "Bu sayfayı görüntülemek için gerekli role sahip değilsin.",
+        _ => "Lütfen daha sonra tekrar dene."
+    };
+}
+
+<div class="text-center py-5">
+    <span class="vc-icon-circle mb-3" style="width: 5rem; height: 5rem; font-size: 2.2rem;">
+        <i class="bi bi-search"></i>
+    </span>
+    <div class="display-4 fw-bold text-primary">@code</div>
+    <h1 class="h3">@title</h1>
+    <p class="text-muted mb-4">@message</p>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">
+        <i class="bi bi-house"></i> Ana sayfaya dön
+    </a>
+</div>

@@ -104,6 +104,11 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+// 404/403 gibi hatalarda tarayıcıda boş sayfa yerine kendi hata sayfamızı gösteriyorum.
+// API ve MCP uçları kendi cevaplarını döndürsün diye onları hariç tuttum.
+app.UseWhen(ctx => !ctx.Request.Path.StartsWithSegments("/api") && !ctx.Request.Path.StartsWithSegments("/mcp"),
+    branch => branch.UseStatusCodePagesWithReExecute("/Home/StatusCode/{0}"));
+
 // uygulama türkçe kültürde çalışsın: ücret "₺450,00" gibi görünsün, formda ondalık virgülle girilsin
 var trCulture = new CultureInfo("tr-TR");
 app.UseRequestLocalization(new RequestLocalizationOptions

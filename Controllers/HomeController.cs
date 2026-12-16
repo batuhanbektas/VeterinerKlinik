@@ -43,6 +43,14 @@ public class HomeController : Controller
         return View();
     }
 
+    // 404, 403 gibi durum kodları için gösterilen sayfa (Program.cs'deki UseStatusCodePagesWithReExecute buraya yönlendiriyor)
+    [Route("Home/StatusCode/{code:int}")]
+    public IActionResult StatusCodePage(int code)
+    {
+        ViewBag.Code = code;
+        return View("StatusCode");
+    }
+
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {

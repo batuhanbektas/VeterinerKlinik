@@ -120,6 +120,47 @@ erDiagram
 - **Clinic:** Tek klinik olduğu için diğer tablolara bağlı değil, çalışma saatleri randevu kontrolünde kullanılır.
 - Randevu ilişkilerinde silme `Restrict`: randevusu olan hayvan, hekim veya hizmet silinemez.
 
+## Ekran Görüntüleri
+
+Görüntüler seed verisiyle (`dotnet run` sonrası) alındı, `docs/screenshots/` klasöründe.
+
+### Ziyaretçi
+| Ana sayfa | Hizmetlerimiz |
+|---|---|
+| ![Ana sayfa](docs/screenshots/01-ana-sayfa.png) | ![Hizmetlerimiz](docs/screenshots/02-hizmetlerimiz.png) |
+
+| Giriş | Kayıt (istemci tarafı validation) |
+|---|---|
+| ![Giriş](docs/screenshots/03-giris.png) | ![Kayıt validation](docs/screenshots/04-kayit-validation.png) |
+
+### Admin
+| Yönetim paneli | Veterinerler |
+|---|---|
+| ![Admin paneli](docs/screenshots/05-admin-panel.png) | ![Veterinerler](docs/screenshots/06-admin-veterinerler.png) |
+
+| Tüm randevular | Hizmet raporu (REST API + fetch) |
+|---|---|
+| ![Randevular](docs/screenshots/07-admin-randevular.png) | ![Rapor](docs/screenshots/08-admin-rapor.png) |
+
+### Üye (hayvan sahibi)
+| Hayvanlarım | Hayvan detayı ve aşı takvimi |
+|---|---|
+| ![Hayvanlarım](docs/screenshots/09-uye-hayvanlarim.png) | ![Hayvan detayı](docs/screenshots/10-uye-hayvan-detay.png) |
+
+| Randevu al (uygun saatler) | Randevularım |
+|---|---|
+| ![Randevu al](docs/screenshots/11-uye-randevu-al.png) | ![Randevularım](docs/screenshots/12-uye-randevularim.png) |
+
+### Veteriner
+| Randevular (onay / red) | Çalışma saatleri |
+|---|---|
+| ![Veteriner randevuları](docs/screenshots/15-veteriner-randevular.png) | ![Çalışma saatleri](docs/screenshots/16-veteriner-calisma-saatleri.png) |
+
+### Yetkilendirme
+| Üye admin sayfasına girmeye çalışınca | Üye başkasının hayvanını URL'den açmaya çalışınca (IDOR → 404) |
+|---|---|
+| ![Erişim engellendi](docs/screenshots/13-yetkisiz-erisim.png) | ![IDOR 404](docs/screenshots/14-idor-404.png) |
+
 ## Kurulum
 
 Gereksinimler: .NET 10 SDK, SQL Server LocalDB (Visual Studio ile birlikte gelir).

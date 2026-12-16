@@ -6,48 +6,70 @@
     <title>@ViewData["Title"] - VetClinic</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    @* ikonlar için Bootstrap Icons (CDN) *@
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/VetClinic.styles.css" asp-append-version="true" />
 </head>
 <body>
+    @{
+        // navbar'da aktif sayfayı işaretlemek için
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+        var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+        string Active(string controller, string? action = null) =>
+            currentController == controller && (action == null || currentAction == action) ? "active" : "";
+    }
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">VetClinic</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+        <nav class="navbar navbar-expand-lg navbar-dark vc-navbar mb-4">
+            <div class="container">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-heart-pulse-fill"></i> VetClinic
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+                        aria-controls="mainNavbar" aria-expanded="false" aria-label="Menüyü aç">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div class="collapse navbar-collapse" id="mainNavbar">
+                    @* rol bazlı menü: her rol sadece kendi linklerini görüyor *@
+                    <ul class="navbar-nav me-auto">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                            <a class="nav-link @Active("Home", "Index")" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Services">Hizmetlerimiz</a>
+                            <a class="nav-link @Active("Home", "Services")" asp-controller="Home" asp-action="Services">Hizmetlerimiz</a>
                         </li>
                         @if (User.IsInRole(Roles.Admin))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Admin" asp-action="Index">Yönetim Paneli</a>
+                                <a class="nav-link @Active("Admin")" asp-controller="Admin" asp-action="Index">
+                                    <i class="bi bi-speedometer2"></i> Yönetim Paneli
+                                </a>
                             </li>
                         }
                         @if (User.IsInRole(Roles.Veteriner))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="VetAppointments" asp-action="Index">Randevularım</a>
+                                <a class="nav-link @Active("VetAppointments")" asp-controller="VetAppointments" asp-action="Index">
+                                    <i class="bi bi-calendar-check"></i> Randevularım
+                                </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Availabilities" asp-action="Index">Çalışma Saatlerim</a>
+                                <a class="nav-link @Active("Availabilities")" asp-controller="Availabilities" asp-action="Index">
+                                    <i class="bi bi-clock"></i> Çalışma Saatlerim
+                                </a>
                             </li>
                         }
                         @if (User.IsInRole(Roles.Uye))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Pets" asp-action="Index">Hayvanlarım</a>
+                                <a class="nav-link @Active("Pets")" asp-controller="Pets" asp-action="Index">
+                                    <i class="bi bi-house-heart"></i> Hayvanlarım
+                                </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Appointments" asp-action="Index">Randevularım</a>
+                                <a class="nav-link @Active("Appointments")" asp-controller="Appointments" asp-action="Index">
+                                    <i class="bi bi-calendar-check"></i> Randevularım
+                                </a>
                             </li>
                         }
                     </ul>
@@ -56,17 +78,18 @@
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - VetClinic - <a asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
+    <main role="main" class="container pb-4">
+        @RenderBody()
+    </main>
+
+    <footer class="vc-footer py-3 mt-4">
+        <div class="container d-flex flex-wrap justify-content-between gap-2">
+            <span><i class="bi bi-heart-pulse-fill"></i> VetClinic &copy; 2026 · Sakarya Üniversitesi Web Programlama Projesi</span>
+            <a asp-controller="Home" asp-action="Privacy">Gizlilik</a>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

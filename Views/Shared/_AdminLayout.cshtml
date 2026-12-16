@@ -5,30 +5,31 @@
 }
 
 <div class="row">
-    <div class="col-md-3 col-lg-2 mb-3">
-        <div class="list-group">
-            <a asp-controller="Admin" asp-action="Index"
-               class="list-group-item list-group-item-action @(controller == "Admin" ? "active" : "")">Panel</a>
-            <a asp-controller="Clinics" asp-action="Index"
-               class="list-group-item list-group-item-action @(controller == "Clinics" ? "active" : "")">Klinik</a>
-            <a asp-controller="Services" asp-action="Index"
-               class="list-group-item list-group-item-action @(controller == "Services" ? "active" : "")">Hizmetler</a>
-            <a asp-controller="Specialties" asp-action="Index"
-               class="list-group-item list-group-item-action @(controller == "Specialties" ? "active" : "")">Uzmanlıklar</a>
-            <a asp-controller="Veterinarians" asp-action="Index"
-               class="list-group-item list-group-item-action @(controller == "Veterinarians" || controller == "Availabilities" ? "active" : "")">Veterinerler</a>
-            <a asp-controller="Pets" asp-action="Index"
-               class="list-group-item list-group-item-action @(controller == "Pets" || controller == "Vaccinations" ? "active" : "")">Evcil Hayvanlar</a>
-
-            <a asp-controller="Appointments" asp-action="Index"
-               class="list-group-item list-group-item-action @(controller == "Appointments" ? "active" : "")">Randevular</a>
-
-            <a asp-controller="Reports" asp-action="Services"
-               class="list-group-item list-group-item-action @(controller == "Reports" ? "active" : "")">Raporlar</a>
+    <div class="col-md-3 col-xl-2 mb-3">
+        <div class="card p-2 vc-sidebar">
+            <div class="vc-sidebar-title pt-2">Yönetim</div>
+            <div class="list-group">
+                <a asp-controller="Admin" asp-action="Index"
+                   class="list-group-item list-group-item-action @(controller == "Admin" ? "active" : "")"><i class="bi bi-speedometer2"></i> Panel</a>
+                <a asp-controller="Clinics" asp-action="Index"
+                   class="list-group-item list-group-item-action @(controller == "Clinics" ? "active" : "")"><i class="bi bi-hospital"></i> Klinik</a>
+                <a asp-controller="Services" asp-action="Index"
+                   class="list-group-item list-group-item-action @(controller == "Services" ? "active" : "")"><i class="bi bi-clipboard2-pulse"></i> Hizmetler</a>
+                <a asp-controller="Specialties" asp-action="Index"
+                   class="list-group-item list-group-item-action @(controller == "Specialties" ? "active" : "")"><i class="bi bi-award"></i> Uzmanlıklar</a>
+                <a asp-controller="Veterinarians" asp-action="Index"
+                   class="list-group-item list-group-item-action @(controller == "Veterinarians" || controller == "Availabilities" ? "active" : "")"><i class="bi bi-person-badge"></i> Veterinerler</a>
+                <a asp-controller="Pets" asp-action="Index"
+                   class="list-group-item list-group-item-action @(controller == "Pets" || controller == "Vaccinations" ? "active" : "")"><i class="bi bi-house-heart"></i> Evcil Hayvanlar</a>
+                <a asp-controller="Appointments" asp-action="Index"
+                   class="list-group-item list-group-item-action @(controller == "Appointments" ? "active" : "")"><i class="bi bi-calendar-check"></i> Randevular</a>
+                <a asp-controller="Reports" asp-action="Services"
+                   class="list-group-item list-group-item-action @(controller == "Reports" ? "active" : "")"><i class="bi bi-bar-chart-line"></i> Raporlar</a>
+            </div>
         </div>
     </div>
 
-    <div class="col-md-9 col-lg-10">
+    <div class="col-md-9 col-xl-10">
         <partial name="_Alerts" />
 
         @RenderBody()

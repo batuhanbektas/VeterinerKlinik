@@ -1,3 +1,33 @@
+/* =========================================================
+   VetClinic teması - sıcak turuncu tonlar
+   Bootstrap'in mavi renklerini burada turuncuya çeviriyorum,
+   böylece tüm sayfalar (CRUD sayfaları dahil) otomatik uyumlu oluyor.
+   ========================================================= */
+
+:root {
+  /* kendi renklerim */
+  --vc-orange: #e8731a;
+  --vc-orange-dark: #c45e10;
+  --vc-orange-light: #fdebd9;
+  --vc-brown: #4a2e1d;
+  --vc-cream: #fdf8f3;
+
+  /* Bootstrap değişkenlerini eziyorum (text-primary, text-bg-primary, linkler vs.) */
+  --bs-primary: #e8731a;
+  --bs-primary-rgb: 232, 115, 26;
+  --bs-primary-text-emphasis: #8a4310;
+  --bs-primary-bg-subtle: #fdebd9;
+  --bs-primary-border-subtle: #f6c59c;
+  --bs-link-color: #c45e10;
+  --bs-link-color-rgb: 196, 94, 16;
+  --bs-link-hover-color: #8a4310;
+  --bs-link-hover-color-rgb: 138, 67, 16;
+  --bs-body-bg: #fdf8f3;
+  --bs-body-color: #3b2a20;
+  --bs-border-radius: .6rem;
+  --bs-border-radius-lg: .9rem;
+}
+
 html {
   font-size: 14px;
 }
@@ -8,17 +38,240 @@ html {
   }
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
-
+/* footer hep en altta kalsın diye body'yi flex yaptım */
 body {
-  margin-bottom: 60px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--vc-cream);
+}
+
+main {
+  flex: 1;
+}
+
+h1, h2, h3, .h1, .h2, .h3, .h4 {
+  color: var(--vc-brown);
+  font-weight: 700;
+}
+
+/* ---------- Butonlar ---------- */
+.btn-primary {
+  --bs-btn-bg: var(--vc-orange);
+  --bs-btn-border-color: var(--vc-orange);
+  --bs-btn-hover-bg: var(--vc-orange-dark);
+  --bs-btn-hover-border-color: var(--vc-orange-dark);
+  --bs-btn-active-bg: var(--vc-orange-dark);
+  --bs-btn-active-border-color: var(--vc-orange-dark);
+  --bs-btn-disabled-bg: var(--vc-orange);
+  --bs-btn-disabled-border-color: var(--vc-orange);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--vc-orange-dark);
+  --bs-btn-border-color: var(--vc-orange);
+  --bs-btn-hover-bg: var(--vc-orange);
+  --bs-btn-hover-border-color: var(--vc-orange);
+  --bs-btn-active-bg: var(--vc-orange-dark);
+  --bs-btn-active-border-color: var(--vc-orange-dark);
+}
+
+.btn {
+  border-radius: .5rem;
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus,
+.form-control:focus, .form-select:focus, .form-check-input:focus {
+  border-color: #f3b07a;
+  box-shadow: 0 0 0 .2rem rgba(232, 115, 26, .25);
+}
+
+.form-check-input:checked {
+  background-color: var(--vc-orange);
+  border-color: var(--vc-orange);
+}
+
+/* ---------- Navbar ---------- */
+.vc-navbar {
+  background: linear-gradient(90deg, #e8731a, #f29a3c);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .08);
+}
+
+.vc-navbar .navbar-brand {
+  font-weight: 800;
+  font-size: 1.35rem;
+  color: #fff;
+}
+
+.vc-navbar .nav-link {
+  color: rgba(255, 255, 255, .9);
+  font-weight: 500;
+}
+
+.vc-navbar .nav-link:hover,
+.vc-navbar .nav-link.active {
+  color: #fff;
+}
+
+/* aktif menünün altına küçük çizgi */
+.vc-navbar .nav-link.active {
+  box-shadow: inset 0 -2px 0 #fff;
+}
+
+/* ---------- Footer ---------- */
+.vc-footer {
+  background-color: var(--vc-brown);
+  color: rgba(255, 255, 255, .75);
+  font-size: .9rem;
+}
+
+.vc-footer a {
+  color: #f7c08f;
+}
+
+/* ---------- Kartlar, tablolar, formlar ---------- */
+/* sayfa arka planı krem, kart/tablo/input'lar beyaz kalsın */
+.card {
+  --bs-card-bg: #fff;
+  border: 1px solid #f0e2d4;
+  box-shadow: 0 2px 8px rgba(74, 46, 29, .05);
+}
+
+.card-header {
+  background-color: var(--vc-orange-light);
+  border-bottom-color: #f0e2d4;
+  font-weight: 600;
+}
+
+/* sayfalardaki tablolar "table bg-white" kullanıyor, onlara kart görünümü verdim */
+.table.bg-white {
+  border-radius: var(--bs-border-radius);
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(74, 46, 29, .05);
+  border: 1px solid #f0e2d4;
+}
+
+.table {
+  --bs-table-bg: #fff;
+  font-size: .95rem;
+}
+
+/* satır sonundaki Detay/Düzenle/Sil butonları alt alta düşmesin */
+.table td.text-end {
+  white-space: nowrap;
+}
+
+.form-control, .form-select {
+  background-color: #fff;
+}
+
+.table-light {
+  --bs-table-bg: var(--vc-orange-light);
+  --bs-table-color: var(--vc-brown);
+}
+
+/* ---------- Yan menü (admin / üye / veteriner panelleri) ---------- */
+.vc-sidebar .list-group {
+  --bs-list-group-border-width: 0;
+}
+
+.vc-sidebar .list-group-item {
+  border: none;
+  padding: .5rem .6rem;
+  font-size: .95rem;
+  white-space: nowrap;
+  border-radius: .5rem !important;
+  margin-bottom: 2px;
+  color: var(--vc-brown);
+  background: transparent;
+}
+
+.vc-sidebar .list-group-item i {
+  width: 1.4rem;
+  display: inline-block;
+}
+
+.vc-sidebar .list-group-item:hover {
+  background-color: var(--vc-orange-light);
+}
+
+.vc-sidebar .list-group-item.active {
+  background-color: var(--vc-orange);
+  color: #fff;
+}
+
+.vc-sidebar-title {
+  font-size: .75rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: #a08672;
+  padding: 0 .75rem .5rem;
+}
+
+/* ---------- Ana sayfa ---------- */
+.vc-hero {
+  background: linear-gradient(135deg, #fff4e8 0%, #fde0c2 100%);
+  border-radius: 1.2rem;
+  border: 1px solid #f6d3b1;
+}
+
+.vc-hero-icon {
+  font-size: 9rem;
+  color: var(--vc-orange);
+  opacity: .85;
+  line-height: 1;
+}
+
+/* yuvarlak ikon kutusu (hizmet kartları, adımlar, dashboard) */
+.vc-icon-circle {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  background-color: var(--vc-orange-light);
+  color: var(--vc-orange-dark);
+  flex-shrink: 0;
+}
+
+.vc-service-card {
+  transition: transform .15s, box-shadow .15s;
+}
+
+.vc-service-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(74, 46, 29, .1);
+}
+
+/* ---------- Giriş / kayıt ---------- */
+.vc-auth-card {
+  border-top: 4px solid var(--vc-orange);
+}
+
+/* ---------- Dashboard ---------- */
+.vc-stat-card .vc-stat-number {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--vc-brown);
+  line-height: 1.1;
+}
+
+.vc-stat-card.vc-highlight {
+  background: linear-gradient(135deg, #e8731a, #f29a3c);
+  border: none;
+}
+
+.vc-stat-card.vc-highlight,
+.vc-stat-card.vc-highlight .vc-stat-number,
+.vc-stat-card.vc-highlight .text-muted {
+  color: #fff !important;
+}
+
+.vc-stat-card.vc-highlight .vc-icon-circle {
+  background-color: rgba(255, 255, 255, .25);
+  color: #fff;
 }
 
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
@@ -28,4 +281,29 @@ body {
 
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
+}
+
+/* jQuery unobtrusive validation hatalı alanı kırmızı çerçeveyle gösteriyor */
+.input-validation-error {
+  border-color: var(--bs-danger);
+}
+
+.input-validation-error:focus {
+  border-color: var(--bs-danger);
+  box-shadow: 0 0 0 .2rem rgba(220, 53, 69, .25);
+}
+
+/* uzmanlık rozetleri (text-bg-info) mavi yerine temaya uygun açık turuncu */
+.badge.text-bg-info {
+  background-color: var(--vc-orange-light) !important;
+  color: var(--bs-primary-text-emphasis) !important;
+  border: 1px solid #f6c59c;
+}
+
+/* bilgi kutuları (alert-info) camgöbeği yerine sıcak krem tonunda */
+.alert-info {
+  --bs-alert-bg: #fff4e8;
+  --bs-alert-border-color: #f6d3b1;
+  --bs-alert-color: #6b3a12;
+  --bs-alert-link-color: #8a4310;
 }
